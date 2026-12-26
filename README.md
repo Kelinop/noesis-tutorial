@@ -26,13 +26,14 @@ with a causal spine, a tested mental model, and diagrams that earn their place.<
 
 </div>
 
-<p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-kmp.html">
-    <img src="assets/preview-kmp.png" alt="KMP learning page: constructivist technical-editorial layout with a strong headline, sidebar contents, and blueprint-style diagrams" width="100%">
-  </a>
-</p>
+| | |
+|:--:|:--:|
+| <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-kmp.html"><img src="assets/preview-kmp.png" width="100%" alt="KMP learning page: constructivist technical-editorial layout with a strong headline, sidebar contents, and blueprint-style diagrams"></a> | <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-maxwell-equations.html"><img src="assets/preview-mac.png" width="100%" alt="Maxwell equations lesson: poster-style header and a staged historical layout"></a> |
+| <sub><strong>01 · KMP / 408</strong> — exam-dense, blueprint-led</sub> | <sub><strong>02 · Maxwell's equations</strong> — historical arc, poster-led</sub> |
+| <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-photoelectric-effect.html"><img src="assets/preview-photo.png" width="100%" alt="Photoelectric effect lesson: threshold-focused header and an evidence-led experimental narrative"></a> | <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-prisoners-dilemma.html"><img src="assets/preview-pd.png" width="100%" alt="Prisoner's dilemma lesson: payoff-matrix header and a threshold-led model narrative"></a> |
+| <sub><strong>03 · Photoelectric effect</strong> — threshold mechanism, instrument-led</sub> | <sub><strong>04 · Prisoner's dilemma</strong> — model and threshold, matrix-led</sub> |
 
-<p align="center"><sub><em>KMP / 408 — an exam-dense lesson built as a technical blueprint.</em> · <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-kmp.html">Open the live page →</a></sub></p>
+<p align="center"><sub>Four standalone lessons. Each starts from a different information structure and arrives at a different visual system — one generative grammar, not a template.</sub></p>
 
 ---
 
@@ -57,18 +58,16 @@ The visual language is **contemporary constructivist technical editorial**: asym
 
 <a id="live-preview"></a>
 
-## Three visual arguments
+## Four lessons, four arguments
 
-The examples are standalone lessons, not screenshots of a fixed template. Each begins from a different information structure and therefore arrives at a different visual system.
+| # | Lesson | Information structure | What carries it |
+|:--:|:---|:---|:---|
+| 01 | [KMP / 408 →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-kmp.html) | Exam-dense | Constructed input trace, interactive stepper, offset diagram, archival reference panel |
+| 02 | [Maxwell's equations →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-maxwell-equations.html) | Historical arc | Timeline, staged derivation, mirrored composition, evidence collage |
+| 03 | [Photoelectric effect →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-photoelectric-effect.html) | Threshold mechanism | Calibrated threshold axis, competing models in dialogue, annotated apparatus |
+| 04 | [Prisoner's dilemma →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-prisoners-dilemma.html) | Model and threshold | Payoff matrix, dominance ledger, invasion threshold axis, runnable simulation |
 
-| [Maxwell's equations →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-maxwell-equations.html) | [Photoelectric effect →](https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-photoelectric-effect.html) |
-|:--:|:--:|
-| <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-maxwell-equations.html"><img src="assets/preview-mac.png" width="100%" alt="Maxwell equations lesson: poster-style header and a staged historical layout"></a> | <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-photoelectric-effect.html"><img src="assets/preview-photo.png" width="100%" alt="Photoelectric effect lesson: threshold-focused header and an evidence-led experimental narrative"></a> |
-| A historical arc carried by a timeline, staged derivation, and evidence collage. | A threshold lesson built around a calibrated axis, competing models, and an annotated apparatus. |
-
-<p align="center"><sub><a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-kmp.html">01 · KMP / 408</a> · <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-maxwell-equations.html">02 · Maxwell</a> · <a href="https://htmlpreview.github.io/?https://github.com/Kelinop/noesis-tutorial/blob/main/references/example-photoelectric-effect.html">03 · Photoelectric effect</a> — rendered with <a href="https://htmlpreview.github.io/">htmlpreview</a>.</sub></p>
-
-The examples are written in Mandarin Chinese; the delivered page follows the language of the request.
+Each page is a single HTML file, opened above through [htmlpreview](https://htmlpreview.github.io/). The examples are written in Mandarin Chinese; the delivered page follows the language of the request.
 
 <a id="how-it-works"></a>
 
@@ -92,6 +91,8 @@ The page is allowed to look bold only after the underlying work is sound. A diag
 | **Evidence and correctness** | Are claims traceable, scales honest, inputs identified, and code actually run? |
 | **Artifact behavior** | Does it parse, navigate, focus, reflow, and read without JavaScript? |
 | **Visual and semantic validity** | Does the visual thesis land on the main learning turn, and does every diagram remain truthful? |
+
+The artifact gate is mechanical: `verify.py` runs a static scan and then a rendered audit in headless Chrome at 1440 px and 390 px. All four examples report 0 errors and 0 warnings.
 
 <a id="install"></a>
 
@@ -136,9 +137,13 @@ noesis-tutorial/
 ├── SKILL.md                        # Activation, learning architecture, workflow, contract, four gates
 ├── references/
 │   ├── visual-language.md          # Aesthetic identity, invariants, form selection, diagram construction, typography, review
+│   ├── base-skeleton.css           # Tokens, board, rails, plate mounting, shared shells
+│   ├── components.md               # Component index: layer, plane, anchor
+│   ├── verify.py                   # Static + rendered verification gate
 │   ├── example-kmp.html            # Exam-dense / blueprint-led
 │   ├── example-maxwell-equations.html  # Historical arc / poster-led
-│   └── example-photoelectric-effect.html  # Threshold mechanism / instrument-led
+│   ├── example-photoelectric-effect.html  # Threshold mechanism / instrument-led
+│   └── example-prisoners-dilemma.html  # Model-and-threshold / matrix-led
 ├── assets/                         # README previews
 ├── README.md                       # This file
 ├── README.zh-CN.md                 # 简体中文版本

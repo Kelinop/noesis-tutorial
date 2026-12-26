@@ -1,0 +1,458 @@
+/* ════════════════════════════════════════════════════════════════════════
+   noesis-tutorial · base skeleton
+   ────────────────────────────────────────────────────────────────────────
+   Copy this file's contents into the page's own <style>. Never <link> it:
+   the delivery contract is one self-contained HTML file with inline CSS.
+
+   This is a skeleton, not a component library. It fixes tokens, rails,
+   section rhythm, plate mounting, the shared shells (table, code, review
+   index), and the hard-stop textures. Page-specific components are chosen
+   per references/components.md and visual-language.md §3.3 and written
+   in the page.
+
+   Every value here is a default that may be adjusted for a stated
+   semantic or compositional gain (visual-language §6). The Invariants in
+   visual-language §2 are not adjustable.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  /* Material roles — visual-language §2.1 */
+  --paper: #f1ece2;
+  --paper-deep: #e8e1d3;   /* second paper tone for paper-on-paper separation */
+  --olive: #cfd6c0;
+  --steel-wash: #dfe6ea;   /* mechanism, derivation, annotation */
+  --olive-wash: #dde2d4;   /* model, evidence */
+  --ochre-wash: #eadcc2;   /* record */
+  --ink: #1c1c1c;
+  --steel: #4a5d65;
+  --blue: #0f4c81;
+  --blue-note: #a8c2d4;
+  --ochre: #b8863b;
+  --white: #ffffff;
+  --red: #e63946;
+  --deep-red: #a92520;
+  --amber: #e6b04a;        /* code strings only */
+  --rule-hair: rgba(28, 28, 28, .22);
+
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "Google Sans Code", "Noto Sans SC", ui-monospace, SFMono-Regular, monospace;
+  --font-num: "Urbanist", "IBM Plex Sans", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lead: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: clamp(2.1rem, 4.8vw, 3.85rem);
+
+  --gap-xs: 0.5rem;
+  --gap-sm: 1rem;
+  --gap-md: 2rem;
+  --gap-lg: 3.75rem;
+
+  --rail: 3.5rem;          /* ruler spine gutter */
+  --text-rail: 44rem;      /* prose measure; exhibits may span the full rail */
+}
+
+/* ── 2. Reset, base type, focus ────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+/* Subscripts must never fall under the 11px legibility floor. */
+sub, sup { font-size: max(0.75em, 11px); }
+.kw { color: var(--deep-red); font-weight: 600; }
+.p-sm { font-size: var(--text-sm); margin: 0; }
+.no-break { white-space: nowrap; }
+.formula { font-family: var(--font-mono); white-space: nowrap; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+
+/* ── 3. Production marks (wide viewports only) ─────────────────────────── */
+.crop-marks { display: none; }
+@media (min-width: 1120px) {
+  .crop-marks { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .crop-marks i { position: absolute; width: 14px; height: 14px; }
+  .crop-marks .c1 { top: 10px; left: 10px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .crop-marks .c2 { top: 10px; right: 10px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+  .crop-marks .c3 { bottom: 10px; left: 10px; border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .crop-marks .c4 { bottom: 10px; right: 10px; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+}
+
+/* ── 4. Board, navigation, no-JS mobile TOC ────────────────────────────── */
+/* Asymmetric padding: the navigation rail sits near the page edge; a centred board leaves a dead left margin. */
+.board {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 4.5rem;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--gap-md) 4.5rem var(--gap-md) 1rem;
+}
+.sidebar {
+  position: sticky;
+  top: var(--gap-md);
+  align-self: start;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.sb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .12em;
+  padding: 7px 12px;
+}
+.sidebar nav a {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-hair);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.sidebar nav a .n { font-family: var(--font-num); font-weight: 600; color: var(--steel); font-size: var(--text-xs); }
+.sidebar nav a:hover { background: var(--paper); }
+.sidebar nav a.active {
+  border-left: 4px solid var(--red);
+  padding-left: 8px;
+  color: var(--deep-red);
+  font-weight: 600;
+  background: var(--paper);
+}
+.sidebar nav a.active .n { color: var(--deep-red); }
+.sb-progress-wrap { padding: 10px 12px; border-top: 2px solid var(--ink); background: var(--paper); }
+.sb-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--steel);
+  letter-spacing: .08em;
+  margin-bottom: 6px;
+}
+.sb-track { position: relative; height: 4px; background: var(--rule-hair); width: 100%; }
+.sidebar-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--red); }
+
+/* Pure-HTML collapsible TOC: the no-JS narrow-screen route to every section. */
+.toc-mobile { display: none; background: var(--white); border: 2px solid var(--ink); margin-bottom: var(--gap-sm); }
+.toc-mobile summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .1em;
+}
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile summary::after { content: "＋"; font-size: 1rem; line-height: 1; }
+.toc-mobile[open] summary::after { content: "－"; }
+.toc-mobile nav a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 6px;
+  padding: 10px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-sm);
+}
+.toc-mobile nav a .n { font-family: var(--font-num); font-weight: 600; color: var(--steel); }
+
+/* ── 5. Article rail, ruler spine, section rhythm ──────────────────────── */
+.article { position: relative; min-width: 0; }
+.ruler-tick { display: none; }
+.sec-num { font-family: var(--font-num); font-weight: 600; font-size: var(--text-lg); color: var(--deep-red); margin-right: 0.45rem; }
+@media (min-width: 1120px) {
+  .article { padding-left: var(--rail); border-left: 1px solid var(--rule-hair); }
+  .ruler-tick {
+    display: block;
+    position: absolute;
+    left: calc(-1 * var(--rail));
+    top: var(--gap-md);
+    transform: translateX(-100%);
+    text-align: right;
+    padding-right: 12px;
+    line-height: 1.15;
+    width: 3.6rem;
+  }
+  .ruler-tick::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 0.45em;
+    width: 9px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .sec.problem .ruler-tick::after, .sec.essence .ruler-tick::after { background: var(--red); }
+  .sec-num { display: none; }
+}
+.rt-num { font-family: var(--font-num); font-weight: 600; font-size: var(--text-sm); color: var(--ink); display: block; }
+.rt-word { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--steel); display: block; margin-top: 2px; }
+
+.page-header { padding: 1.5rem 0 var(--gap-md); }
+.header-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.poster-marks { display: flex; gap: 4px; }
+.poster-marks i { width: 11px; height: 11px; display: inline-block; border: 1px solid var(--ink); }
+.pm-ink { background: var(--ink); }
+.pm-red { background: var(--red); }
+.pm-blue { background: var(--blue); }
+.pm-ochre { background: var(--ochre); }
+.pm-olive { background: var(--olive); }
+.kicker {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .12em;
+  padding: 5px 18px 5px 11px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.page-header h1 {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 1rem 0 0.9rem;
+  line-break: strict;
+}
+.page-header h1 em {
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+.subtitle { font-size: var(--text-lg); font-weight: 400; color: var(--steel); line-height: 1.55; max-width: var(--text-rail); margin-top: 0.75rem; }
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--steel);
+  letter-spacing: .04em;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule-hair);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+.sec { position: relative; border-top: 3px solid var(--ink); padding: var(--gap-md) 0; min-width: 0; }
+.sec.problem { border-top: 4px solid var(--red); }
+.sec.essence { border-top: 4px solid var(--deep-red); }
+.section-tag {
+  display: table;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .1em;
+  padding: 2px 10px;
+  margin-bottom: 0.85rem;
+}
+.sec.problem .section-tag, .sec.essence .section-tag { background: var(--deep-red); }
+.sec h2 { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 1.25rem; max-width: 28ch; }
+.section-band {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.45rem 2.25rem 0.5rem 0.9rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  margin-bottom: 1.25rem;
+}
+.section-band h2 { color: var(--paper); margin: 0; max-width: none; }
+.section-band .sec-num { color: var(--blue-note); }
+.density-breather { padding: var(--gap-lg) 0; }
+.density-dense .plate { margin: 1.25rem 0; }
+.article p { margin-bottom: var(--gap-sm); }
+.article p:last-child { margin-bottom: 0; }
+.text-rail { max-width: var(--text-rail); }
+
+/* ── 6. Plate mounting and figure furniture ────────────────────────────── */
+.plate { position: relative; margin: var(--gap-md) 0; min-width: 0; max-width: 100%; }
+.plate.full { border: 2px solid var(--ink); padding: 0.85rem; background: var(--paper); }
+.plate.light { border: none; padding: 0; }
+.plate-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.plate-marks i { position: absolute; width: 9px; height: 9px; pointer-events: none; }
+.plate-marks .m1 { top: -2px; left: -2px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.plate-marks .m2 { top: -2px; right: -2px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.plate-marks .m3 { bottom: -2px; left: -2px; border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.plate-marks .m4 { bottom: -2px; right: -2px; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.fig-num {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 2px 10px;
+  letter-spacing: .1em;
+}
+.fig-tag { font-family: var(--font-mono); font-size: 11px; color: var(--steel); letter-spacing: .06em; }
+.plate-caption { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6; color: var(--steel); margin-top: 0.65rem; }
+.plate-caption .cap-num { color: var(--deep-red); font-weight: 600; }
+.fig-ref { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); text-decoration: none; white-space: nowrap; }
+.fig-ref:hover { color: var(--deep-red); }
+
+/* Mechanism plate ground. Text on it is paper or blue-note, never red. */
+.blueprint {
+  background: var(--blue);
+  background-image:
+    linear-gradient(rgba(241, 236, 226, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 236, 226, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.svg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; min-width: 0; }
+.svg-scroll svg { display: block; width: 100%; height: auto; }
+.scroll-hint { display: none; font-family: var(--font-mono); font-size: 11px; color: var(--blue-note); margin-bottom: 0.5rem; letter-spacing: .04em; }
+
+/* ── 7. Table shell ────────────────────────────────────────────────────── */
+.table-scroll { overflow-x: auto; margin: var(--gap-md) 0; }
+.table-scroll.flush { margin: 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--deep-red);
+  text-align: left;
+  padding: var(--gap-xs);
+  border-bottom: 2px solid var(--ink);
+}
+.data-table td { padding: var(--gap-xs); border-bottom: 1px solid var(--ink); }
+.data-table .key-cell { color: var(--deep-red); font-weight: 600; font-family: var(--font-num); }
+/* A table mounted on a blueprint plate inverts its ink rules and text. */
+.blueprint .data-table th { color: var(--blue-note); border-bottom-color: rgba(241, 236, 226, .35); }
+.blueprint .data-table td { color: var(--paper); border-bottom-color: rgba(241, 236, 226, .2); }
+.blueprint .data-table .key-cell { color: var(--paper); }
+
+/* ── 8. Code block ─────────────────────────────────────────────────────── */
+.code {
+  background: var(--ink);
+  padding: 1.25rem 1.4rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--paper);
+  line-height: 1.72;
+  white-space: pre;
+  text-align: left;
+}
+.code .kw-s { color: var(--paper); font-weight: 600; text-decoration: underline 2px var(--red); text-underline-offset: 3px; }
+.code .st { color: var(--amber); }
+.code .num { color: var(--blue-note); }
+.code .cm { color: var(--blue-note); }
+.code .hl { border-left: 3px solid var(--red); padding-left: 0.65rem; display: block; margin-left: -0.65rem; }
+
+/* ── 9. Review index ───────────────────────────────────────────────────── */
+.checklist {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  margin: 1.5rem 0 0;
+}
+.checklist li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule-hair);
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+  min-width: 0;
+}
+.checklist li:nth-child(odd) { padding-right: 1.5rem; border-right: 1px solid var(--rule-hair); }
+.checklist li:nth-child(even) { padding-left: 1.5rem; }
+.checklist li:nth-last-child(-n+2) { border-bottom: none; }
+.checklist .ck { font-family: var(--font-num); font-weight: 600; color: var(--deep-red); }
+.checklist a { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); text-decoration: none; white-space: nowrap; }
+
+/* ── 10. Colophon ──────────────────────────────────────────────────────── */
+.colophon {
+  border-top: 2px solid var(--ink);
+  margin-top: var(--gap-lg);
+  padding: 0.9rem 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--steel);
+  letter-spacing: .04em;
+  display: flex;
+  gap: 0.4rem 1.6rem;
+  flex-wrap: wrap;
+}
+
+/* ── 11. Hard-stop textures ────────────────────────────────────────────── */
+/* Ink opacity stays low enough that no glyph stroke loses contrast
+   (roughly 6–10%); they must never read as a gradient. */
+.tex-grid {
+  background-image:
+    linear-gradient(rgba(28, 28, 28, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 28, 28, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.tex-ledger {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75em - 1px),
+    rgba(28, 28, 28, .09) calc(1.75em - 1px) 1.75em
+  );
+}
+
+/* ── 12. Recomposition ─────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--gap-sm); max-width: 100%; }
+  .article, .sec, .plate, .blueprint, .code { min-width: 0; max-width: 100%; }
+  .sidebar { display: none; }
+  .toc-mobile { display: block; }
+}
+@media (max-width: 768px) {
+  .page-header { padding: 1rem 0 1.5rem; }
+  .page-header h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); line-height: 1.24; }
+  .subtitle { font-size: 1rem; }
+  .sec { padding: 1.75rem 0; }
+  .density-breather { padding: 2.25rem 0; }
+  .sec h2 { font-size: 1.45rem; }
+  .blueprint { padding: 0.85rem; }
+  .svg-scroll svg { min-width: 660px; }
+  .scroll-hint { display: block; }
+  .checklist { grid-template-columns: minmax(0, 1fr); }
+  .checklist li:nth-child(odd) { padding-right: 0; border-right: none; }
+  .checklist li:nth-child(even) { padding-left: 0; }
+  .checklist li:nth-last-child(-n+2) { border-bottom: 1px solid var(--rule-hair); }
+  .checklist li:last-child { border-bottom: none; }
+}

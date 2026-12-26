@@ -7,6 +7,13 @@
 # 历史版本快照（DESIGN-PROPOSAL §快照与回滚；如需版本化备份可移除此行）
 snapshots/
 
+# 开发过程记录（步骤与思路，保留本地，不入库）
+detailed_doc/
+
+# Python
+__pycache__/
+*.pyc
+
 # OS junk
 Thumbs.db
 Desktop.ini

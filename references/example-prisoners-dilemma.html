@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>囚徒困境：理性如何把双方推向下策</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Urbanist:wght@400;500;600&family=Google+Sans+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══ Tokens ══ */
+:root {
+  --paper: #f1ece2;
+  --paper-deep: #e8e1d3;
+  --olive: #cfd6c0;
+  --steel-wash: #dfe6ea;
+  --olive-wash: #dde2d4;
+  --ochre-wash: #eadcc2;
+  --ink: #1c1c1c;
+  --steel: #4a5d65;
+  --blue: #0f4c81;
+  --blue-note: #a8c2d4;
+  --ochre: #b8863b;
+  --white: #ffffff;
+  --red: #e63946;
+  --deep-red: #a92520;
+  --amber: #e6b04a;
+  --rule-hair: rgba(28, 28, 28, .22);
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "Google Sans Code", "Noto Sans SC", ui-monospace, SFMono-Regular, monospace;
+  --font-num: "Urbanist", "IBM Plex Sans", sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lead: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: clamp(2.1rem, 4.8vw, 3.85rem);
+  --gap-xs: 0.5rem;
+  --gap-sm: 1rem;
+  --gap-md: 2rem;
+  --gap-lg: 3.75rem;
+  --rail: 3.5rem;
+  --text-rail: 44rem;
+}
+
+/* ══ Reset & Base ══ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.no-break { white-space: nowrap; }
+.formula { font-family: var(--font-mono); white-space: nowrap; }
+.kw { color: var(--deep-red); font-weight: 600; }
+.p-sm { font-size: var(--text-sm); margin: 0; }
+sub, sup { font-size: max(0.75em, 11px); }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+
+/* ══ Print Crop Marks (wide desktop only) ══ */
+.crop-marks { display: none; }
+@media (min-width: 1120px) {
+  .crop-marks { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .crop-marks i { position: absolute; width: 14px; height: 14px; }
+  .crop-marks .c1 { top: 10px; left: 10px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .crop-marks .c2 { top: 10px; right: 10px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+  .crop-marks .c3 { bottom: 10px; left: 10px; border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .crop-marks .c4 { bottom: 10px; right: 10px; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+}
+
+/* ══ Page Board & Navigation ══ */
+.board {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 4.5rem;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--gap-md) 4.5rem var(--gap-md) 1rem;
+}
+.sidebar {
+  position: sticky;
+  top: var(--gap-md);
+  align-self: start;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.sb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .12em;
+  padding: 7px 12px;
+}
+.sb-head .sb-count { color: var(--blue-note); }
+.sidebar nav a {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-hair);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.sidebar nav a .n { font-family: var(--font-num); font-weight: 600; color: var(--steel); font-size: var(--text-xs); }
+.sidebar nav a:hover { background: var(--paper); }
+.sidebar nav a.active {
+  border-left: 4px solid var(--red);
+  padding-left: 8px;
+  color: var(--deep-red);
+  font-weight: 600;
+  background: var(--paper);
+}
+.sidebar nav a.active .n { color: var(--deep-red); }
+.sb-progress-wrap { padding: 10px 12px; border-top: 2px solid var(--ink); background: var(--paper); }
+.sb-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--steel);
+  letter-spacing: .08em;
+  margin-bottom: 6px;
+}
+.sb-track { position: relative; height: 4px; background: var(--rule-hair); width: 100%; }
+.sidebar-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--red); }
+
+/* Mobile / Tablet Pure-HTML Collapsible TOC (no JS required) */
+.toc-mobile { display: none; background: var(--white); border: 2px solid var(--ink); margin-bottom: var(--gap-sm); }
+.toc-mobile summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .1em;
+}
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile summary::after { content: "＋"; font-size: 1rem; line-height: 1; }
+.toc-mobile[open] summary::after { content: "－"; }
+.toc-mobile nav a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 6px;
+  padding: 10px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-sm);
+}
+.toc-mobile nav a .n { font-family: var(--font-num); font-weight: 600; color: var(--steel); }
+
+/* ══ Article Rail & Continuous Ruler Spine ══ */
+.article { position: relative; min-width: 0; }
+.ruler-tick { display: none; }
+.sec-num { font-family: var(--font-num); font-weight: 600; font-size: var(--text-lg); color: var(--deep-red); margin-right: 0.45rem; }
+@media (min-width: 1120px) {
+  .article { padding-left: var(--rail); border-left: 1px solid var(--rule-hair); }
+  .ruler-tick {
+    display: block;
+    position: absolute;
+    left: calc(-1 * var(--rail));
+    top: var(--gap-md);
+    transform: translateX(-100%);
+    text-align: right;
+    padding-right: 12px;
+    line-height: 1.15;
+    width: 3.6rem;
+  }
+  .ruler-tick::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 0.45em;
+    width: 9px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .sec.problem .ruler-tick::after, .sec.essence .ruler-tick::after { background: var(--red); }
+  .sec-num { display: none; }
+}
+.rt-num { font-family: var(--font-num); font-weight: 600; font-size: var(--text-sm); color: var(--ink); display: block; }
+.rt-word { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--steel); display: block; margin-top: 2px; }
+
+/* ══ Poster Page Header ══ */
+.page-header { padding: 1.5rem 0 var(--gap-md); }
+.header-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.kicker {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .12em;
+  padding: 5px 18px 5px 11px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.poster-marks { display: flex; gap: 4px; }
+.poster-marks i { width: 11px; height: 11px; display: inline-block; border: 1px solid var(--ink); }
+.pm-ink { background: var(--ink); }
+.pm-red { background: var(--red); }
+.pm-blue { background: var(--blue); }
+.pm-ochre { background: var(--ochre); }
+.pm-olive { background: var(--olive); }
+.page-header h1 {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 1rem 0 0.9rem;
+  line-break: strict;
+}
+.page-header h1 em {
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+.subtitle { font-size: var(--text-lg); font-weight: 400; color: var(--steel); line-height: 1.55; max-width: var(--text-rail); margin-top: 0.75rem; }
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--steel);
+  letter-spacing: .04em;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule-hair);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+/* ══ Section Rhythm & Headings ══ */
+.sec { position: relative; border-top: 3px solid var(--ink); padding: var(--gap-md) 0; min-width: 0; }
+.sec.problem { border-top: 4px solid var(--red); }
+.sec.essence { border-top: 4px solid var(--deep-red); }
+.section-tag {
+  display: table;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .1em;
+  padding: 2px 10px;
+  margin-bottom: 0.85rem;
+}
+.sec.problem .section-tag, .sec.essence .section-tag { background: var(--deep-red); }
+.sec h2 { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 1.25rem; max-width: 28ch; }
+.section-band {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.45rem 2.25rem 0.5rem 0.9rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  margin-bottom: 1.25rem;
+}
+.section-band h2 { color: var(--paper); margin: 0; max-width: none; }
+.section-band .sec-num { color: var(--blue-note); }
+.density-breather { padding: var(--gap-lg) 0; }
+.density-dense .plate { margin: 1.25rem 0; }
+.article p { margin-bottom: var(--gap-sm); }
+.article p:last-child { margin-bottom: 0; }
+.text-rail { max-width: var(--text-rail); }
+
+/* ══ Exposition carriers ══ */
+.prose-lead {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  background: var(--steel-wash);
+  border-top: 3px solid var(--ink);
+  margin: 0 0 1.75rem;
+  min-width: 0;
+}
+.prose-lead .lead-seal {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  padding: 0.9rem 0;
+  text-align: center;
+}
+.sec.problem .prose-lead .lead-seal, .sec.essence .prose-lead .lead-seal { background: var(--deep-red); }
+.prose-lead .lead-body { padding: 0.95rem 1.35rem 1.05rem; min-width: 0; }
+.prose-lead p { max-width: 42rem; margin: 0; font-size: var(--text-lead); line-height: 1.75; }
+.prose-lead.tex-grid {
+  background-image:
+    linear-gradient(rgba(28, 28, 28, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 28, 28, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.prose-annotated {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 1.5rem 2rem;
+  align-items: start;
+  margin: 0 0 1.5rem;
+}
+.prose-annotated .pa-main { max-width: 42rem; min-width: 0; }
+.pa-note {
+  background: var(--steel-wash);
+  border-bottom: 2px solid var(--ink);
+  padding: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.62;
+  color: var(--ink);
+  min-width: 0;
+}
+.pa-note strong {
+  display: block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  padding: 3px 10px;
+  margin-bottom: 0.55rem;
+}
+.pa-note .pa-text { margin: 0; padding: 0 0.85rem; }
+
+.claim-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  margin: 1.75rem 0;
+  min-width: 0;
+}
+.claim-list li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  border-right: 2px solid var(--ink);
+}
+.claim-list li:last-child { border-right: none; }
+.claim-list .cl-idx {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  line-height: 1;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 0.9rem;
+}
+.claim-list .cl-head { font-weight: 600; font-size: var(--text-base); line-height: 1.4; padding: 0 0.95rem; margin-bottom: 0.45rem; }
+.claim-list .cl-body { font-size: 0.92rem; line-height: 1.65; padding: 0 0.95rem 1.1rem; }
+.claim-list li:nth-child(2) { background: var(--steel-wash); }
+.claim-list li:nth-child(2) .cl-idx { background: var(--steel); }
+.claim-list li.is-turn { position: relative; background: var(--ink); color: var(--paper); }
+.claim-list li.is-turn::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--red); }
+.claim-list li.is-turn .cl-idx { background: transparent; color: var(--paper); padding-top: 0.95rem; }
+.claim-list.has-verdict { margin-bottom: 0; }
+.claim-list.has-verdict + .wedge-block { margin-top: -2px; }
+
+.note-strip { border-top: 2px solid var(--ink); padding-top: 0.7rem; margin-top: 1.25rem; font-size: var(--text-sm); line-height: 1.65; color: var(--steel); }
+.note-strip .ns-tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--ink); margin-right: 0.6rem; }
+
+/* ══ Essence field, wedge ══ */
+.hook {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--deep-red);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 1.35rem 1.65rem;
+  margin: 0.5rem 0 1.25rem;
+  font-size: var(--text-lead);
+  line-height: 1.78;
+}
+.giant-num {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: clamp(5rem, 9.5vw, 8.2rem);
+  line-height: .78;
+  letter-spacing: -.06em;
+  color: var(--ink);
+}
+.sec.essence-index {
+  display: grid;
+  grid-template-columns: clamp(4.75rem, 8.5vw, 7.75rem) minmax(0, 1fr);
+  column-gap: clamp(1rem, 2.5vw, 2.25rem);
+  align-items: start;
+  background: var(--olive-wash);
+  border: 2px solid var(--ink);
+  border-top: 4px solid var(--deep-red);
+  padding: var(--gap-md) 1.75rem;
+  margin: var(--gap-md) 0;
+}
+.sec.essence-index > .section-tag { grid-column: 2; grid-row: 1; justify-self: start; margin-bottom: .6rem; }
+.sec.essence-index > h2 { grid-column: 2; grid-row: 2; max-width: 19em; margin-bottom: 1.25rem; font-size: clamp(1.75rem, 2.8vw, 2.65rem); line-height: 1.18; }
+.sec.essence-index > .giant-num { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+.sec.essence-index > .hook { grid-column: 2; grid-row: 3; }
+.sec.essence-index > .note-strip { grid-column: 2; grid-row: 4; }
+
+.wedge-block {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.25rem 3.25rem 1.85rem 1.5rem;
+  margin: 1.75rem 0 0.25rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.wedge-block em { font-style: normal; border-bottom: 3px solid var(--red); padding-bottom: 1px; }
+
+/* ══ Plates & Blueprints ══ */
+.plate { position: relative; margin: var(--gap-md) 0; min-width: 0; max-width: 100%; }
+.plate.full { border: 2px solid var(--ink); padding: 0.85rem; background: var(--paper); }
+.plate.light { border: none; padding: 0; }
+.plate-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.plate-marks i { position: absolute; width: 9px; height: 9px; pointer-events: none; }
+.plate-marks .m1 { top: -2px; left: -2px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.plate-marks .m2 { top: -2px; right: -2px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.plate-marks .m3 { bottom: -2px; left: -2px; border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.plate-marks .m4 { bottom: -2px; right: -2px; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.fig-num {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 2px 10px;
+  letter-spacing: .1em;
+}
+.fig-tag { font-family: var(--font-mono); font-size: 11px; color: var(--steel); letter-spacing: .06em; }
+.plate-caption { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6; color: var(--steel); margin-top: 0.65rem; }
+.plate-caption .cap-num { color: var(--deep-red); font-weight: 600; }
+.fig-ref { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); text-decoration: none; white-space: nowrap; }
+.fig-ref:hover { color: var(--deep-red); }
+.blueprint {
+  background: var(--blue);
+  background-image:
+    linear-gradient(rgba(241, 236, 226, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 236, 226, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.svg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; min-width: 0; }
+.svg-scroll svg { display: block; width: 100%; height: auto; }
+.scroll-hint { display: none; font-family: var(--font-mono); font-size: 11px; color: var(--blue-note); margin-bottom: 0.5rem; letter-spacing: .04em; }
+
+/* ══ Stepper (text twin of the walkthrough plate) ══ */
+.stepper { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid rgba(241, 236, 226, .35); }
+.step { display: none; grid-template-columns: 2.5rem 1fr; gap: var(--gap-sm); padding: 0.55rem 0; border-bottom: 1px solid rgba(241, 236, 226, .22); }
+.step.is-on { display: grid; }
+.step-n { font-family: var(--font-num); font-weight: 600; color: var(--blue-note); }
+.step.cur .step-n { color: var(--paper); text-decoration: underline 2px var(--red); text-underline-offset: 3px; }
+.step p { margin: 0; color: var(--paper); }
+.step .state { font-family: var(--font-mono); font-size: var(--text-sm); }
+.step .state b { color: var(--paper); border-bottom: 2px solid var(--red); }
+.step-controls { display: flex; gap: var(--gap-sm); align-items: center; margin-top: var(--gap-sm); }
+.step-controls button { background: var(--ink); color: var(--paper); border: 1px solid var(--blue-note); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .1em; padding: 6px 14px; cursor: pointer; }
+.step-controls button:hover { outline: 2px solid var(--red); }
+.step-ind { font-family: var(--font-num); font-size: var(--text-sm); color: var(--blue-note); }
+
+/* ══ Archival / warning / insight / inset ══ */
+.archival-panel { background: var(--ochre); color: var(--ink); border: 2px solid var(--ink); padding: 1.1rem 1.4rem; margin: 1.5rem 0; }
+.archival-tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; color: var(--paper); background: var(--ink); padding: 2px 8px; margin-bottom: 0.55rem; letter-spacing: .1em; }
+.archival-panel p { font-size: var(--text-sm); line-height: 1.65; margin-bottom: 0.35rem; max-width: 46rem; }
+.archival-panel p:last-child { margin-bottom: 0; }
+
+.warning-box { background: var(--white); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 1.75rem 0; }
+.warning-tag { display: block; background: var(--deep-red); color: var(--paper); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .08em; font-weight: 600; padding: 5px 12px; border-bottom: 2px solid var(--ink); }
+.warning-box p { font-size: var(--text-sm); line-height: 1.68; margin: 0; padding: 0.95rem 1.25rem 1.05rem; max-width: 46rem; }
+.warning-box strong { color: var(--deep-red); }
+
+.insight-panel { background: var(--white); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 1.75rem 0; }
+.insight-tag { display: block; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .1em; padding: 5px 12px; border-bottom: 2px solid var(--ink); }
+.insight-panel p { font-size: var(--text-sm); line-height: 1.68; margin: 0; padding: 0.95rem 1.25rem 1.05rem; max-width: 46rem; }
+
+.inset-panel { background: var(--paper-deep); border-top: 2px solid var(--ink); padding: var(--gap-sm) var(--gap-md); margin: var(--gap-md) 0; }
+.inset-label { display: inline-block; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .1em; padding: 3px 10px; margin-bottom: var(--gap-sm); }
+.inset-panel p { max-width: 46rem; }
+.inset-panel .table-scroll + p { margin-top: var(--gap-sm); }
+
+/* ══ Table shell & compare table ══ */
+.table-scroll { overflow-x: auto; margin: var(--gap-md) 0; }
+.table-scroll.flush { margin: 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.data-table th { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--deep-red); text-align: left; padding: var(--gap-xs); border-bottom: 2px solid var(--ink); }
+.data-table td { padding: var(--gap-xs); border-bottom: 1px solid var(--ink); }
+.data-table .key-cell { color: var(--deep-red); font-weight: 600; font-family: var(--font-num); }
+.blueprint .data-table th { color: var(--blue-note); border-bottom-color: rgba(241, 236, 226, .35); }
+.blueprint .data-table td { color: var(--paper); border-bottom-color: rgba(241, 236, 226, .2); }
+.blueprint .data-table .key-cell { color: var(--paper); }
+
+.cmp-wrap { overflow-x: auto; margin: var(--gap-md) 0; }
+.cmp { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.cmp th { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .05em; color: var(--deep-red); text-align: left; padding: 0.55rem 0.6rem; border-bottom: 2px solid var(--ink); }
+.cmp th:first-child { border-left: 3px solid var(--red); }
+.cmp td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--rule-hair); vertical-align: top; }
+.cmp-note { font-size: var(--text-sm); color: var(--steel); margin-top: 0.75rem; }
+
+/* ══ Code block ══ */
+.code {
+  background: var(--ink);
+  padding: 1.25rem 1.4rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--paper);
+  line-height: 1.72;
+  white-space: pre;
+  text-align: left;
+}
+.code .kw-s { color: var(--paper); font-weight: 600; text-decoration: underline 2px var(--red); text-underline-offset: 3px; }
+.code .st { color: var(--amber); }
+.code .num { color: var(--blue-note); }
+.code .cm { color: var(--blue-note); }
+.code .hl { border-left: 3px solid var(--red); padding-left: 0.65rem; display: block; margin-left: -0.65rem; }
+
+/* ══ Asym, collage, instrument strip ══ */
+.asym { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr); gap: 1.5rem; align-items: start; margin: 1.5rem 0 0.5rem; }
+.asym > * { min-width: 0; }
+
+.g8-collage { position: relative; margin: 1.5rem 0 0.75rem; }
+.g8-base { border: 2px solid var(--ink); padding: 1.25rem 1.4rem 2.75rem; background: var(--olive); }
+.g8-base-kicker { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--steel); letter-spacing: .08em; margin-bottom: 0.45rem; }
+.g8-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.g8-step { border-top: 2px solid var(--ink); padding-top: 0.4rem; font-size: var(--text-sm); line-height: 1.5; }
+.g8-step strong { display: block; font-family: var(--font-num); font-size: 1rem; color: var(--ink); }
+.g8-float { position: relative; background: var(--white); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--red); padding: 1.1rem 1.4rem; margin: -1.75rem 1.25rem 0 auto; max-width: 78%; z-index: 2; }
+.g8-float p { font-size: var(--text-lg); font-weight: 600; line-height: 1.45; margin: 0; }
+
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 1.75rem 0; }
+.readout { display: flex; flex-direction: column; min-width: 0; background: var(--paper-deep); border: 2px solid var(--ink); }
+.readout .ro-tag { background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; padding: 3px 10px; }
+.readout .ro-num { font-family: var(--font-num); font-weight: 600; font-size: clamp(1.9rem, 2.5vw, 2.6rem); line-height: 1.05; color: var(--ink); padding: 0.85rem 1rem 0.15rem; }
+.readout .ro-lab { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5; color: var(--steel); letter-spacing: .04em; padding: 0 1rem 0.9rem; }
+.readout .ro-status { height: 6px; background: var(--ink); }
+.readout.is-red .ro-status { background: var(--red); }
+.readout.is-blue .ro-status { background: var(--blue); }
+
+.giant-verdict { font-size: clamp(1.5rem, 3.2vw, 2.55rem); font-weight: 600; line-height: 1.32; letter-spacing: -0.02em; margin: 2.25rem 0 0.75rem; max-width: 24ch; }
+.giant-verdict em { font-style: normal; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 5px; text-underline-offset: 0.16em; text-decoration-skip-ink: none; }
+
+/* ══ Review index & colophon ══ */
+.checklist {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  margin: 1.5rem 0 0;
+}
+.checklist li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule-hair);
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+  min-width: 0;
+}
+.checklist li:nth-child(odd) { padding-right: 1.5rem; border-right: 1px solid var(--rule-hair); }
+.checklist li:nth-child(even) { padding-left: 1.5rem; }
+.checklist li:nth-last-child(-n+2) { border-bottom: none; }
+.checklist .ck { font-family: var(--font-num); font-weight: 600; color: var(--deep-red); }
+.checklist a { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); text-decoration: none; white-space: nowrap; }
+
+.colophon {
+  border-top: 2px solid var(--ink);
+  margin-top: var(--gap-lg);
+  padding: 0.9rem 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--steel);
+  letter-spacing: .04em;
+  display: flex;
+  gap: 0.4rem 1.6rem;
+  flex-wrap: wrap;
+}
+
+/* ══ Responsive: Tablet & Mobile ══ */
+@media (max-width: 960px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--gap-sm); max-width: 100%; }
+  .article, .sec, .plate, .blueprint, .prose-lead, .prose-annotated, .code, .cmp-wrap { min-width: 0; max-width: 100%; }
+  .sidebar { display: none; }
+  .toc-mobile { display: block; }
+  .prose-annotated { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .asym { grid-template-columns: minmax(0, 1fr); }
+  .g8-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .page-header { padding: 1rem 0 1.5rem; }
+  .page-header h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); line-height: 1.24; }
+  .subtitle { font-size: 1rem; }
+  .sec { padding: 1.75rem 0; }
+  .density-breather { padding: 2.25rem 0; }
+  .sec h2 { font-size: 1.45rem; }
+  .sec.essence-index { grid-template-columns: 3.1rem minmax(0, 1fr); column-gap: 0.75rem; padding: 1.25rem 1rem; margin: 1.5rem 0; }
+  .sec.essence-index > .section-tag { grid-column: 1 / -1; grid-row: 1; }
+  .sec.essence-index > h2 { grid-column: 2; grid-row: 2; max-width: none; font-size: 1.45rem; margin-bottom: 1rem; }
+  .sec.essence-index > .giant-num { grid-column: 1; grid-row: 2; font-size: 3.1rem; line-height: .85; }
+  .sec.essence-index > .hook, .sec.essence-index > .note-strip { grid-column: 1 / -1; }
+  .hook { padding: 1.1rem 1.15rem; box-shadow: 4px 4px 0 var(--ink); }
+  .prose-lead { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .prose-lead .lead-body { padding: 0.8rem 1rem 0.9rem; }
+  .claim-list { grid-template-columns: minmax(0, 1fr); }
+  .claim-list li { border-right: none; border-bottom: 2px solid var(--ink); }
+  .claim-list li:last-child { border-bottom: none; }
+  .blueprint { padding: 0.85rem; }
+  .svg-scroll svg { min-width: 660px; }
+  .scroll-hint { display: block; }
+  .wedge-block { width: 100%; padding: 1.1rem 3.1rem 1.5rem 1.15rem; font-size: 1.05rem; }
+  .g8-base { padding: 1rem 1rem 1.25rem; }
+  .g8-chain { grid-template-columns: 1fr; }
+  .g8-float { margin: 0.75rem 0 0; max-width: 100%; box-shadow: 4px 4px 0 var(--red); }
+  .strip { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .checklist { grid-template-columns: minmax(0, 1fr); }
+  .checklist li:nth-child(odd) { padding-right: 0; border-right: none; }
+  .checklist li:nth-child(even) { padding-left: 0; }
+  .checklist li:nth-last-child(-n+2) { border-bottom: 1px solid var(--rule-hair); }
+  .checklist li:last-child { border-bottom: none; }
+  .giant-verdict { font-size: 1.45rem; }
+}
+
+/* ══ Dialogue (wave vs quanta) ══ */
+.dialogue { border: 2px solid var(--ink); margin: 1.75rem 0; }
+.d-voice {
+  background: var(--steel-wash);
+  border-bottom: 2px solid var(--ink);
+  padding: 0.85rem 1.25rem;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+.d-voice:last-child { border-bottom: none; }
+.d-voice.b { background: var(--white); }
+.d-name {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  padding: 2px 8px;
+  margin-right: 0.6rem;
+}
+.d-voice.b .d-name { background: var(--deep-red); }
+
+/* ══ Timetable, archive card, record split ══ */
+.timetable { border-left: 2px solid var(--ink); padding-left: 1.75rem; margin: 1.5rem 0; max-width: var(--text-rail); }
+.timetable .tt-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--rule-hair);
+}
+.timetable .tt-row:last-child { border-bottom: none; }
+.timetable .tt-row::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem - 1px);
+  top: 1.22em;
+  width: 11px;
+  height: 2px;
+  background: var(--ink);
+}
+.timetable .tt-row.is-key::before { background: var(--red); width: 14px; }
+.timetable .tt-time { font-family: var(--font-num); font-weight: 600; font-size: 1rem; color: var(--ink); }
+.timetable .tt-row.is-key .tt-time { color: var(--deep-red); }
+.timetable .tt-evt { font-size: var(--text-sm); line-height: 1.6; }
+
+.archive-card {
+  background: var(--paper-deep);
+  border-left: 7px solid var(--ochre);
+  border-top: 1px solid var(--rule-hair);
+  border-right: 1px solid var(--rule-hair);
+  border-bottom: 1px solid var(--rule-hair);
+  padding: 1.1rem 1.4rem;
+  max-width: var(--text-rail);
+  margin: 1.5rem 0;
+}
+.ac-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--steel);
+  letter-spacing: .1em;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--ochre);
+  margin-bottom: 0.65rem;
+}
+.archive-card .ac-quote {
+  font-size: 0.98rem;
+  line-height: 1.75;
+  margin-bottom: 0.5rem;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75em - 1px),
+    rgba(28, 28, 28, .09) calc(1.75em - 1px) 1.75em
+  );
+}
+.archive-card .ac-src { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--steel); display: block; }
+
+.hist-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  margin: 1.5rem 0 0.5rem;
+}
+.hist-split > * { min-width: 0; }
+.hist-main > p { max-width: 42rem; }
+.timetable-field {
+  background: var(--ochre-wash);
+  border-left: 2px solid var(--ink);
+  padding: 0.9rem 1.25rem 0.9rem 1.75rem;
+  margin-top: 1.25rem;
+}
+.timetable-field .timetable { border-left: none; padding-left: 0; margin: 0; max-width: none; }
+.timetable-field .tt-row::before { left: -1.75rem; }
+.hist-side { display: grid; gap: 1.25rem; }
+.hist-side .archive-card { margin: 0; max-width: none; background: var(--white); }
+
+@media (max-width: 960px) {
+  .hist-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .timetable-field { padding: 0.75rem 1rem 0.75rem 1.5rem; }
+  .timetable-field .tt-row::before { left: -1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="crop-marks" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+
+<div class="board">
+
+  <aside class="sidebar" aria-label="章节目录">
+    <div class="sb-head"><span>目录</span><span class="sb-count">9 节</span></div>
+    <nav>
+      <a href="#s-problem"><span class="n">01</span>困境的形状</a>
+      <a href="#s-essence"><span class="n">02</span>本质模型</a>
+      <a href="#s-matrix"><span class="n">03</span>收益矩阵</a>
+      <a href="#s-misread"><span class="n">04</span>四个误解</a>
+      <a href="#s-repeat"><span class="n">05</span>重复博弈</a>
+      <a href="#s-finite"><span class="n">06</span>有限期</a>
+      <a href="#s-world"><span class="n">07</span>现实与历史</a>
+      <a href="#s-practice"><span class="n">08</span>例题演练</a>
+      <a href="#s-review"><span class="n">09</span>考点清单</a>
+    </nav>
+    <div class="sb-progress-wrap">
+      <div class="sb-progress-meta"><span>阅读进度</span><span id="sb-pct">0%</span></div>
+      <div class="sb-track"><div class="sidebar-progress"></div></div>
+    </div>
+  </aside>
+
+  <main class="article">
+
+    <details class="toc-mobile">
+      <summary>目录 · 9 节</summary>
+      <nav aria-label="移动端章节目录">
+        <a href="#s-problem"><span class="n">01</span>困境的形状</a>
+        <a href="#s-essence"><span class="n">02</span>本质模型</a>
+        <a href="#s-matrix"><span class="n">03</span>收益矩阵</a>
+        <a href="#s-misread"><span class="n">04</span>四个误解</a>
+        <a href="#s-repeat"><span class="n">05</span>重复博弈</a>
+        <a href="#s-finite"><span class="n">06</span>有限期</a>
+        <a href="#s-world"><span class="n">07</span>现实与历史</a>
+        <a href="#s-practice"><span class="n">08</span>例题演练</a>
+        <a href="#s-review"><span class="n">09</span>考点清单</a>
+      </nav>
+    </details>
+
+    <header class="page-header">
+      <div class="header-top">
+        <span class="kicker">GAME THEORY · 博弈论</span>
+        <div class="poster-marks" aria-hidden="true"><i class="pm-ink"></i><i class="pm-red"></i><i class="pm-blue"></i><i class="pm-ochre"></i><i class="pm-olive"></i></div>
+      </div>
+      <h1><span class="no-break">囚徒困境：</span><br><em><span class="no-break">理性如何把双方推向下策</span></em></h1>
+      <p class="subtitle">一张 2×2 收益表、四个占优箭头、一个可计算的阈值：为什么「无论对方怎么选都更好」会把双方锁死在更差的结局上，以及重复互动如何把这个结论改写。</p>
+      <div class="meta">
+        <span>博弈论 / 微观经济学</span>
+        <span>阅读 ≈ 30 分钟</span>
+        <span>范围：一次性与重复囚徒困境；收益表全程取 Axelrod 经典值 T 5 · R 3 · P 1 · S 0</span>
+      </div>
+    </header>
+
+    <!-- ═══ 01 原始问题 ═══ -->
+    <section class="sec problem" id="s-problem">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">01</span><span class="rt-word">PROBLEM</span></span>
+      <span class="section-tag">原始问题 · THE PUZZLE</span>
+      <h2><span class="sec-num">01</span>一张收益表，把理性逼进死角</h2>
+
+      <div class="prose-lead">
+        <span class="lead-seal">问题<br>背景</span>
+        <div class="lead-body">
+          <p>两个嫌疑人被分开审讯，谁也不知道对方选了什么。每个人都只有两个动作：沉默（合作）或坦白（背叛）。把结局换算成点数（越高越好）：<strong>双方沉默各 3 点</strong>（各判 1 年）；<strong>一方坦白、一方沉默</strong>时，坦白者 5 点（当庭释放），沉默者 0 点（顶罪 10 年）；<strong>双方坦白各 1 点</strong>（各判 5 年）。</p>
+        </div>
+      </div>
+
+      <ol class="claim-list has-verdict">
+        <li>
+          <span class="cl-idx">01</span>
+          <span class="cl-head">事实 · 收益表的形状</span>
+          <span class="cl-body">坦白对<strong>每个人</strong>都是更好的选择：对方沉默时它多拿 2 点，对方坦白时它多拿 1 点。</span>
+        </li>
+        <li>
+          <span class="cl-idx">02</span>
+          <span class="cl-head">压力 · 直觉的期待</span>
+          <span class="cl-body">既然双方沉默各得 3 点，比双方坦白各得 1 点好得多，理性的人似乎应该一起沉默。</span>
+        </li>
+        <li class="is-turn">
+          <span class="cl-idx">03</span>
+          <span class="cl-head">缺口 · 形状问题</span>
+          <span class="cl-body">谁单独沉默谁就吃 0 点——「都沉默」不是一个能被单方面选中的结局。</span>
+        </li>
+      </ol>
+
+      <div class="wedge-block">
+        困境不在人心，<em>在收益表的形状</em>：单方面改进会吃亏。
+      </div>
+    </section>
+
+    <!-- ═══ 02 本质模型 ═══ -->
+    <section class="sec essence essence-index density-breather" id="s-essence">
+      <span class="section-tag">本质模型 · ESSENCE MODEL</span>
+      <h2>当「无论对方怎么选都更好」<br>对双方同时成立</h2>
+      <div class="giant-num" aria-hidden="true">02</div>
+      <div class="hook">
+        <p>把每个参与者看成只读自己那一格收益的人：如果存在一个动作，<strong>不管对方选什么</strong>，选它都让我的收益更高，那么理性的人都会选它。当双方各自的这种动作恰好指向同一个格子时，结局就被锁死在那里——<strong>即使另有一个格子让双方都更好</strong>。囚徒困境的全部内容就是这一句：<span class="kw">占优动作 + 帕累托劣的结局 = 困境</span>。</p>
+      </div>
+      <div class="note-strip">
+        <span class="ns-tag">适用边界</span>这个模型只读收益表的形状，不读人的性格或道德，因此它在<strong>一次性、同时行动、收益已知且固定</strong>的博弈里成立。三个反例说明它不该被乱用：① 收益表里没有占优动作时（例如「性别战」），模型无话可说；② 互动会重复时，「未来的阴影」会改写结论（第 05 节）；③ 已知终局的有限期重复，会让合作从最后一步开始瓦解（第 06 节）。
+      </div>
+    </section>
+
+    <!-- ═══ 03 收益矩阵与占优策略 ═══ -->
+    <section class="sec density-dense" id="s-matrix">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">03</span><span class="rt-word">MATRIX</span></span>
+      <span class="section-tag">机制 · THE MECHANISM</span>
+      <div class="section-band"><h2><span class="sec-num">03</span>收益矩阵与占优策略</h2></div>
+
+      <div class="prose-annotated">
+        <div class="pa-main">
+          <p>收益矩阵把四个结局一次排开：<strong>行是我的选择，列是对方的选择</strong>，格子里左边是我的收益、右边是对方的收益。四个格子分别是（合作, 合作）=（3, 3）、（合作, 背叛）=（0, 5）、（背叛, 合作）=（5, 0）、（背叛, 背叛）=（1, 1）（<a class="fig-ref" href="#fig-1">见图 1</a>）。</p>
+          <p>读这张表只需要一个动作：<strong>固定对方的选择，比较我自己的两行</strong>。对方合作时，合作 3 点、背叛 5 点；对方背叛时，合作 0 点、背叛 1 点。两列都判背叛更高——所以背叛是<strong>占优策略</strong>，它不依赖我对对方选择的猜测。</p>
+        </div>
+        <aside class="pa-note">
+          <strong>记号说明</strong>
+          <p class="pa-text">T = 5（背叛遇合作）、R = 3（合作遇合作）、P = 1（背叛遇背叛）、S = 0（合作遇背叛）。囚徒困境的形状条件是 T &gt; R &gt; P &gt; S 且 2R &gt; T + S；本页取 Axelrod 的经典值 5 / 3 / 1 / 0，2R = 6 &gt; T + S = 5 满足。</p>
+        </aside>
+      </div>
+
+      <figure class="plate full" id="fig-1">
+        <div class="plate-head">
+          <span class="fig-num">图 1</span>
+          <span class="fig-tag">收益矩阵 · 四个占优箭头</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="blueprint">
+          <span class="scroll-hint">← 左右滑动查看完整图解 →</span>
+          <div class="svg-scroll">
+            <svg viewBox="0 0 760 392" role="img" aria-labelledby="fig1-t fig1-d"><title id="fig1-t">囚徒困境收益矩阵与四个占优箭头</title><desc id="fig1-d">2×2 收益矩阵：行是我的选择（合作、背叛），列是对方的选择（合作、背叛），格内左侧是我的收益、右侧是对方的收益。（合作, 合作）=（3, 3）标为帕累托更优，（背叛, 背叛）=（1, 1）标为纳什均衡。两个竖箭头表示我在两列里都从合作改到背叛（分别多拿 2 点与 1 点），两个横箭头表示对方做同样的改动，四个箭头全部指向右下角。</desc><text x="20" y="26" font-family="var(--font-sans)" font-size="13" font-weight="500" text-anchor="start" fill="#f1ece2">收益矩阵 · 行 = 我的选择，列 = 对方的选择</text><text x="20" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">格内左 = 我的收益，右 = 对方的收益（点数，越高越好）· T 5 / R 3 / P 1 / S 0</text><text x="268.0" y="76" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="middle" fill="#f1ece2">对方合作</text><text x="556.0" y="76" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="middle" fill="#f1ece2">对方背叛</text><text x="136" y="76" font-family="var(--font-mono)" font-size="11" text-anchor="end" fill="#a8c2d4">我的选择 ↓</text><rect x="150" y="88" width="236" height="92" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><line x1="268.0" y1="118" x2="268.0" y2="168" stroke="#a8c2d4" stroke-width="1"/><text x="209.0" y="144" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#f1ece2">3</text><text x="327.0" y="144" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#a8c2d4">3</text><text x="209.0" y="166" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">我</text><text x="327.0" y="166" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">对方</text><rect x="438" y="88" width="236" height="92" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><line x1="556.0" y1="118" x2="556.0" y2="168" stroke="#a8c2d4" stroke-width="1"/><text x="497.0" y="144" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#f1ece2">0</text><text x="615.0" y="144" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#a8c2d4">5</text><text x="497.0" y="166" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">我</text><text x="615.0" y="166" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">对方</text><rect x="150" y="224" width="236" height="92" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><line x1="268.0" y1="254" x2="268.0" y2="304" stroke="#a8c2d4" stroke-width="1"/><text x="209.0" y="280" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#f1ece2">5</text><text x="327.0" y="280" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#a8c2d4">0</text><text x="209.0" y="302" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">我</text><text x="327.0" y="302" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">对方</text><rect x="438" y="224" width="236" height="92" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><line x1="556.0" y1="254" x2="556.0" y2="304" stroke="#a8c2d4" stroke-width="1"/><text x="497.0" y="280" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#f1ece2">1</text><text x="615.0" y="280" font-family="var(--font-num)" font-size="26" font-weight="600" text-anchor="middle" fill="#a8c2d4">1</text><text x="497.0" y="302" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">我</text><text x="615.0" y="302" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">对方</text><text x="136" y="139.0" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="end" fill="#f1ece2">我合作</text><text x="136" y="275.0" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="end" fill="#f1ece2">我背叛</text><rect x="155" y="93" width="226" height="82" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="5 4"/><text x="164" y="110" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#f1ece2">帕累托更优</text><rect x="443" y="229" width="226" height="82" fill="none" stroke="#e63946" stroke-width="3"/><text x="452" y="246" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="start" fill="#f1ece2">纳什均衡</text><line x1="209.0" y1="186" x2="209.0" y2="218" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(209.0,218) rotate(90.0)"/><text x="221.0" y="210" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#f1ece2">+2</text><line x1="497.0" y1="186" x2="497.0" y2="218" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(497.0,218) rotate(90.0)"/><text x="509.0" y="210" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#f1ece2">+1</text><line x1="392" y1="144" x2="432" y2="144" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(432,144) rotate(0.0)"/><text x="412.0" y="134" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">+2</text><line x1="392" y1="280" x2="432" y2="280" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(432,280) rotate(0.0)"/><text x="412.0" y="270" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#f1ece2">+1</text><text x="20" y="352" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">竖箭头 = 我从「合作」改到「背叛」；横箭头 = 对方做同样的改动。四个箭头全部指向右下。</text><text x="20" y="374" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">左上角（3, 3）双方都更好，却没有任何箭头指向它——这就是困境。</text></svg>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 1</span>：四个箭头全部指向右下角（1, 1）：我在两列里都从合作改到背叛，对方在两行里做同样的改动。左上角（3, 3）帕累托更优，却没有任何箭头指向它。</figcaption>
+      </figure>
+
+      <aside class="archival-panel">
+        <span class="archival-tag">定义 · 占优策略 / 纳什均衡 / 帕累托更优</span>
+        <p><strong>占优策略</strong>：无论对方选什么，我选它都更好。囚徒困境里「背叛」对双方都是占优策略。</p>
+        <p><strong>纳什均衡</strong>：在那个格子上，谁单方面换选择都会更差。囚徒困境唯一的纳什均衡是（背叛, 背叛）=（1, 1）。</p>
+        <p><strong>帕累托更优</strong>：（合作, 合作）=（3, 3）让双方都更好，但它不是均衡——任何一方单独改回去都会更差。</p>
+      </aside>
+
+      <figure class="plate full" id="fig-2">
+        <div class="plate-head">
+          <span class="fig-num">图 2</span>
+          <span class="fig-tag">逐列比较 · 背叛在两列都更高</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="blueprint">
+          <span class="scroll-hint">← 左右滑动查看完整图解 →</span>
+          <div class="svg-scroll">
+            <svg viewBox="0 0 760 316" role="img" aria-labelledby="fig2-t fig2-d"><title id="fig2-t">逐列比较我的两行收益：背叛在两列里都更高</title><desc id="fig2-d">两组横条：对方合作时，我合作得 3 点、我背叛得 5 点，背叛高出 2 点；对方背叛时，我合作得 0 点、我背叛得 1 点，背叛高出 1 点。两列都判背叛更高，因此背叛是占优策略；收益表对称，对方做同样比较，双方都选背叛，落在（1, 1）。</desc><text x="20" y="26" font-family="var(--font-sans)" font-size="13" font-weight="500" text-anchor="start" fill="#f1ece2">逐列比较 · 固定对方的选择，只比我的两行</text><text x="20" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">条长 = 我的收益点数（越高越好）；红框 = 这一列里更高的那一行</text><text x="20" y="76" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">对方合作时</text><text x="164" y="104" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#f1ece2">我合作</text><rect x="176" y="86" width="216" height="26" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><text x="402" y="104" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#a8c2d4">3</text><text x="164" y="138" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#f1ece2">我背叛</text><rect x="176" y="120" width="360" height="26" fill="rgba(241,236,226,.18)" stroke="#e63946" stroke-width="2.5"/><text x="546" y="138" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#f1ece2">5</text><text x="586" y="118" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#f1ece2">→ 选背叛（+2）</text><text x="20" y="176" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">对方背叛时</text><text x="164" y="204" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#f1ece2">我合作</text><line x1="176" y1="186" x2="176" y2="212" stroke="#f1ece2" stroke-width="2"/><text x="186" y="204" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#a8c2d4">0</text><text x="164" y="238" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#f1ece2">我背叛</text><rect x="176" y="220" width="72" height="26" fill="rgba(241,236,226,.18)" stroke="#e63946" stroke-width="2.5"/><text x="258" y="238" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#f1ece2">1</text><text x="586" y="218" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="start" fill="#f1ece2">→ 选背叛（+1）</text><text x="20" y="268" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">两列都判「背叛」更高 → 背叛是占优策略：不需要知道对方选什么。</text><text x="20" y="290" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">收益表对称 → 对方做同样的比较 → 双方都选背叛，落在（1, 1）。</text></svg>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 2</span>：同一件事的另一种读法：把每列的两行画成横条，背叛在两列里都更长（+2 与 +1）。占优策略的意思就是「不需要知道对方选什么」。</figcaption>
+      </figure>
+
+      <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>步骤</th><th>操作</th><th>结果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>对方合作时，比我的两行：3 与 5</td><td>选背叛（+2）</td></tr>
+              <tr><td>2</td><td>对方背叛时，比我的两行：0 与 1</td><td>选背叛（+1）</td></tr>
+              <tr><td>3</td><td>两列都判背叛更高</td><td class="key-cell">背叛是占优策略</td></tr>
+              <tr><td>4</td><td>收益表对称，对方做同样比较</td><td class="key-cell">双方背叛（1, 1）</td></tr>
+              <tr><td>5</td><td>在（1, 1）处单方面改回合作：1 → 0</td><td class="key-cell">更差 → 纳什均衡</td></tr>
+            </tbody>
+          </table>
+      </div>
+
+      <div class="note-strip">
+        <span class="ns-tag">读法</span>占优是比纳什更强的条件：占优要求「无论对方选什么都更好」，纳什只要求「给定对方的选择，我无法单方面改进」。囚徒困境里两者恰好落在同一个格子上，所以容易混为一谈。
+      </div>
+    </section>
+
+    <!-- ═══ 04 四个误解 ═══ -->
+    <section class="sec" id="s-misread">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">04</span><span class="rt-word">MISREAD</span></span>
+      <span class="section-tag">误解 · COMMON MISREADINGS</span>
+      <h2><span class="sec-num">04</span>四个常见读法，逐条回到收益表</h2>
+
+      <div class="prose-lead">
+        <span class="lead-seal">冲突<br>起点</span>
+        <div class="lead-body">
+          <p>囚徒困境最容易被读成道德寓言。把四种常见读法摆出来，逐条回到收益表上核对——每一条都要回答同一个问题：<strong>它改变了收益表里的哪个数字？</strong>一个数字都没改的说法，不是这张表的结论。</p>
+        </div>
+      </div>
+
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><th>常见读法</th><th>直觉的说法</th><th>收益表给出的答案</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>合作是占优策略</td><td>「双方沉默都更好，理性的人应该沉默。」</td><td>更好 ≠ 占优：占优要求<strong>无论对方选什么</strong>都更好；对方坦白时，沉默会从 1 点掉到 0 点。</td></tr>
+            <tr><td>这是道德问题</td><td>「博弈论证明了人天生自私。」</td><td>收益表写的是<strong>刑期</strong>，不是<strong>人心</strong>。换成另一张收益表，结论就会变（第 05 节）。</td></tr>
+            <tr><td>懂了就会合作</td><td>「只要大家都明白这个道理，就会一起沉默。」</td><td>一次性博弈里「懂不懂」不改变任何一格的收益；要改结局只能改结构。</td></tr>
+            <tr><td>困境是死结</td><td>「囚徒困境说明合作不可能。」</td><td>困境由结构产生：重复互动、改变收益、可验证的承诺都会改写它（第 05、07 节）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dialogue">
+        <div class="d-voice">
+          <span class="d-name">直觉</span>「既然双方沉默各得 3 点，比各得 1 点好得多，理性的人当然应该沉默。」
+        </div>
+        <div class="d-voice b">
+          <span class="d-name">模型</span>「你说的「好」是<strong>两个格子之间的比较</strong>。占优要求的是<strong>同一列里我那两行的比较</strong>：对方坦白时，沉默拿 0 点、坦白拿 1 点。合作在那一列里更差，所以它不是占优策略。」
+        </div>
+        <div class="d-voice">
+          <span class="d-name">直觉</span>「那这是不是说，人就是自私的？」
+        </div>
+        <div class="d-voice b">
+          <span class="d-name">模型</span>收益表里写的是<strong>刑期</strong>，不是<strong>人心</strong>。同一张表换成「谁先降价谁占便宜」，结论一模一样——说明问题出在表的形状，不在人的性格。
+        </div>
+        <div class="d-voice">
+          <span class="d-name">直觉</span>「可是大家都明白了这个道理，不就能一起沉默了吗？」
+        </div>
+        <div class="d-voice b">
+          <span class="d-name">模型</span>在一次性博弈里，「明白」不改变任何一格的数字：<span class="kw">要改结局，只能改结构</span>——让互动重复、让收益改变，或者让承诺可验证。
+        </div>
+      </div>
+
+      <div class="prose-annotated">
+        <div class="pa-main">
+          <p>四条读法里最根本的一条，是把<strong>「对双方更好」</strong>当成了<strong>「对我占优」</strong>。前者比较的是两个格子，后者比较的是同一列里的两行；囚徒困境正是这两件事恰好相反的那张表。其余三条都是它的推论：一旦把「更好」当成「占优」，就会以为这张表在说人心、以为懂了就能改、以为结局不可改。</p>
+        </div>
+        <aside class="pa-note">
+          <strong>为什么「明白」没有用</strong>
+          <p class="pa-text">收益表是外生的：参与者知道它，但它不会被「知道」改写。要改变结局，必须改变表本身——这正是第 05 节与第 07 节要做的两件事。</p>
+        </aside>
+      </div>
+
+      <p class="giant-verdict" id="verdict-1">囚徒困境说的不是<em>「人不肯合作」，而是「在这张收益表下，合作对每个个体都不是最优反应」</em>。</p>
+    </section>
+
+    <!-- ═══ 05 重复博弈 ═══ -->
+    <section class="sec density-dense" id="s-repeat">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">05</span><span class="rt-word">SHADOW</span></span>
+      <span class="section-tag">机制 · SHADOW OF THE FUTURE</span>
+      <div class="section-band"><h2><span class="sec-num">05</span>重复博弈：未来的阴影是一个可计算的条件</h2></div>
+
+      <div class="prose-lead">
+        <span class="lead-seal">机制<br>读法</span>
+        <div class="lead-body">
+          <p>第 03 节的结论依赖一个前提：<strong>没有未来</strong>。现实中的互动大多会重复——这一回合结束后，还有 <span class="kw">w</span> 的概率继续下一回合。w 就是「未来的阴影」的长度：它把「以后还会再见面」变成一个可以算的数字。</p>
+        </div>
+      </div>
+
+      <figure class="plate full" id="fig-3">
+        <div class="plate-head">
+          <span class="fig-num">图 3</span>
+          <span class="fig-tag">阈值轴 · w* = 0.5</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="blueprint">
+          <span class="scroll-hint">← 左右滑动查看完整图解 →</span>
+          <div class="svg-scroll">
+            <svg viewBox="0 0 760 296" role="img" aria-labelledby="fig3-t fig3-d"><title id="fig3-t">阈值轴：w 小于 0.5 时背叛者入侵，不小于 0.5 时合作稳定</title><desc id="fig3-d">横轴是继续下一回合的概率 w，红色阈值线在 w* = (T − R)/(T − P) = 0.5。左侧剖面线区标为背叛者入侵，右侧标为合作稳定。轴下方标出期望回合数：w = 0.5 时 2 回合，w = 0.8 时 5 回合，w = 0.9 时 10 回合。</desc><defs><pattern id="hatch-f3" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><rect width="7" height="7" fill="rgba(241,236,226,.07)"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(241,236,226,.42)" stroke-width="2"/></pattern></defs><text x="20" y="26" font-family="var(--font-sans)" font-size="13" font-weight="500" text-anchor="start" fill="#f1ece2">未来的阴影 · w = 这一回合结束后继续下一回合的概率</text><text x="20" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">单个全背叛者无法入侵「一报还一报」群体的条件：w ≥ (T − R)/(T − P)</text><rect x="96" y="88" width="297.0" height="48" fill="url(#hatch-f3)" stroke="#f1ece2" stroke-width="1.5"/><rect x="393.0" y="88" width="297.0" height="48" fill="rgba(241,236,226,.07)" stroke="#f1ece2" stroke-width="1.5"/><text x="244.5" y="118" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛者入侵</text><text x="541.5" y="118" font-family="var(--font-mono)" font-size="13" font-weight="600" text-anchor="middle" fill="#f1ece2">合作稳定</text><line x1="393.0" y1="76" x2="393.0" y2="172" stroke="#e63946" stroke-width="2.5"/><text x="393.0" y="68" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">w* = (T − R)/(T − P) = 0.5</text><line x1="96" y1="172" x2="690" y2="172" stroke="#f1ece2" stroke-width="2"/><polygon points="0,0 -10,-5 -10,5" fill="#f1ece2" transform="translate(690,172)"/><line x1="96" y1="172" x2="96" y2="180" stroke="#f1ece2" stroke-width="2"/><text x="96" y="196" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0</text><line x1="244.5" y1="172" x2="244.5" y2="180" stroke="#f1ece2" stroke-width="2"/><text x="244.5" y="196" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.25</text><line x1="393.0" y1="172" x2="393.0" y2="180" stroke="#f1ece2" stroke-width="2"/><text x="393.0" y="196" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.5</text><line x1="541.5" y1="172" x2="541.5" y2="180" stroke="#f1ece2" stroke-width="2"/><text x="541.5" y="196" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.75</text><line x1="690.0" y1="172" x2="690.0" y2="180" stroke="#f1ece2" stroke-width="2"/><text x="690.0" y="196" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">1</text><text x="712" y="176" font-family="var(--font-mono)" font-size="13" text-anchor="start" fill="#f1ece2">w</text><text x="20" y="236" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">期望回合数 1/(1 − w)</text><line x1="393.0" y1="214" x2="393.0" y2="226" stroke="#a8c2d4" stroke-width="1.5"/><text x="393.0" y="240" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#a8c2d4">2 回合</text><line x1="571.2" y1="214" x2="571.2" y2="226" stroke="#a8c2d4" stroke-width="1.5"/><text x="571.2" y="240" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#a8c2d4">5 回合</text><line x1="630.6" y1="214" x2="630.6" y2="226" stroke="#a8c2d4" stroke-width="1.5"/><text x="630.6" y="240" font-family="var(--font-mono)" font-size="11" text-anchor="middle" fill="#a8c2d4">10 回合</text><text x="20" y="268" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">阈值只由收益表决定：T、R、P 三个数定了，w* 就定了。</text><text x="20" y="288" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">w 越接近 1，互动越长；w = 0.5 时平均只玩 2 回合，已经足够让合作稳定。</text></svg>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 3</span>：阈值轴：w 小于 0.5 时单个全背叛者能入侵一报还一报群体，不小于 0.5 时入侵无利可图。轴下方是期望回合数 1/(1 − w)。</figcaption>
+      </figure>
+
+      <div class="prose-annotated">
+        <div class="pa-main">
+          <p>先定义两个策略。<strong>一报还一报（TFT）</strong>：第一回合合作，此后每一回合复制对方上一回合的行动。<strong>全背叛（ALLD）</strong>：每一回合都背叛。</p>
+          <p>TFT 遇到 TFT，双方一直合作，每回合 3 点，平均收益 <span class="formula">R / (1 − w) = 3 / (1 − w)</span>。ALLD 遇到 TFT：首回合拿 5 点，此后 TFT 报复，双方每回合各 1 点，平均收益 <span class="formula">T + wP / (1 − w) = 5 + w / (1 − w)</span>（<a class="fig-ref" href="#fig-4">见图 4</a>）。</p>
+          <p>单个全背叛者无法入侵 TFT 群体的条件是 <span class="formula">5 + w / (1 − w) ≤ 3 / (1 − w)</span>，化简得 <span class="kw">w ≥ (T − R) / (T − P) = 0.5</span>。w 小于 0.5 时背叛更划算，w 不小于 0.5 时合作稳定。</p>
+        </div>
+        <aside class="pa-note">
+          <strong>为什么是「单个」</strong>
+          <p class="pa-text">这是入侵条件，不是合作的通用定理：它只比较「ALLD 打进 TFT 群体」这一对策略。换一个策略（例如更狡猾的试探型策略），阈值就要重新算。</p>
+        </aside>
+      </div>
+
+      <figure class="plate full" id="fig-4">
+        <div class="plate-head">
+          <span class="fig-num">图 4</span>
+          <span class="fig-tag">平均收益曲线 · 交点即阈值</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="blueprint">
+          <span class="scroll-hint">← 左右滑动查看完整图解 →</span>
+          <div class="svg-scroll">
+            <svg viewBox="0 0 760 404" role="img" aria-labelledby="fig4-t fig4-d"><title id="fig4-t">一报还一报与全背叛的平均收益曲线相交于 w = 0.5</title><desc id="fig4-d">实线是一报还一报（TFT）在 TFT 群体中的平均收益 R/(1 − w)，虚线是单个全背叛者（ALLD）对 TFT 的平均收益 T + wP/(1 − w)。两条线在 w = 0.5 处相交于 6 点：左侧 ALLD 更高，背叛者入侵；右侧 TFT 更高，合作稳定。</desc><text x="20" y="26" font-family="var(--font-sans)" font-size="13" font-weight="500" text-anchor="start" fill="#f1ece2">两条平均收益曲线 · 单个全背叛者与一报还一报群体</text><text x="20" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">TFT 对 TFT = R/(1 − w)；ALLD 对 TFT = T + wP/(1 − w)；交点即阈值</text><rect x="96" y="72" width="317.77777777777777" height="252" fill="rgba(241,236,226,.07)"/><line x1="96" y1="324" x2="686" y2="324" stroke="#f1ece2" stroke-width="2"/><polygon points="0,0 -10,-5 -10,5" fill="#f1ece2" transform="translate(686,324)"/><line x1="96" y1="324" x2="96" y2="54" stroke="#f1ece2" stroke-width="2"/><polygon points="0,0 -5,10 5,10" fill="#f1ece2" transform="translate(96,54)"/><line x1="90" y1="324.0" x2="96" y2="324.0" stroke="#f1ece2" stroke-width="2"/><text x="84" y="328.0" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">0</text><line x1="90" y1="276.75" x2="96" y2="276.75" stroke="#f1ece2" stroke-width="2"/><text x="84" y="280.75" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">6</text><line x1="90" y1="229.5" x2="96" y2="229.5" stroke="#f1ece2" stroke-width="2"/><text x="84" y="233.5" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">12</text><line x1="90" y1="182.25" x2="96" y2="182.25" stroke="#f1ece2" stroke-width="2"/><text x="84" y="186.25" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">18</text><line x1="90" y1="135.0" x2="96" y2="135.0" stroke="#f1ece2" stroke-width="2"/><text x="84" y="139.0" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">24</text><line x1="90" y1="87.75" x2="96" y2="87.75" stroke="#f1ece2" stroke-width="2"/><text x="84" y="91.75" font-family="var(--font-mono)" font-size="12" text-anchor="end" fill="#a8c2d4">30</text><line x1="96.0" y1="324" x2="96.0" y2="330" stroke="#f1ece2" stroke-width="2"/><text x="96.0" y="346" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0</text><line x1="223.11111111111111" y1="324" x2="223.11111111111111" y2="330" stroke="#f1ece2" stroke-width="2"/><text x="223.11111111111111" y="346" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.2</text><line x1="350.22222222222223" y1="324" x2="350.22222222222223" y2="330" stroke="#f1ece2" stroke-width="2"/><text x="350.22222222222223" y="346" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.4</text><line x1="477.3333333333333" y1="324" x2="477.3333333333333" y2="330" stroke="#f1ece2" stroke-width="2"/><text x="477.3333333333333" y="346" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.6</text><line x1="604.4444444444445" y1="324" x2="604.4444444444445" y2="330" stroke="#f1ece2" stroke-width="2"/><text x="604.4444444444445" y="346" font-family="var(--font-mono)" font-size="12" text-anchor="middle" fill="#a8c2d4">0.8</text><text x="686" y="366" font-family="var(--font-mono)" font-size="11" text-anchor="end" fill="#a8c2d4">w（继续下一回合的概率）</text><text x="740" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="end" fill="#a8c2d4">纵轴 = 每回合平均收益（点数）</text><text x="110" y="108" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">此区 ALLD 更高 → 背叛者入侵</text><text x="430" y="108" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">此区 TFT 更高 → 合作稳定</text><line x1="110" y1="136" x2="150" y2="136" stroke="#f1ece2" stroke-width="2.5"/><text x="158" y="140" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">一报还一报 TFT 的平均收益</text><line x1="110" y1="158" x2="150" y2="158" stroke="#a8c2d4" stroke-width="2" stroke-dasharray="6 4"/><text x="158" y="162" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">全背叛 ALLD 的平均收益</text><polyline points="96.0,300.4 102.4,300.1 108.7,299.9 115.1,299.6 121.4,299.4 127.8,299.1 134.1,298.9 140.5,298.6 146.8,298.3 153.2,298.0 159.6,297.8 165.9,297.5 172.3,297.2 178.6,296.8 185.0,296.5 191.3,296.2 197.7,295.9 204.0,295.5 210.4,295.2 216.8,294.8 223.1,294.5 229.5,294.1 235.8,293.7 242.2,293.3 248.5,292.9 254.9,292.5 261.2,292.1 267.6,291.6 274.0,291.2 280.3,290.7 286.7,290.2 293.0,289.8 299.4,289.3 305.7,288.7 312.1,288.2 318.4,287.7 324.8,287.1 331.2,286.5 337.5,285.9 343.9,285.3 350.2,284.6 356.6,284.0 362.9,283.3 369.3,282.6 375.6,281.8 382.0,281.0 388.4,280.2 394.7,279.4 401.1,278.6 407.4,277.7 413.8,276.8 420.1,275.8 426.5,274.8 432.8,273.7 439.2,272.6 445.6,271.5 451.9,270.3 458.3,269.1 464.6,267.8 471.0,266.4 477.3,264.9 483.7,263.4 490.0,261.8 496.4,260.1 502.8,258.4 509.1,256.5 515.5,254.5 521.8,252.4 528.2,250.2 534.5,247.8 540.9,245.2 547.2,242.5 553.6,239.6 560.0,236.5 566.3,233.1 572.7,229.5 579.0,225.6 585.4,221.3 591.7,216.6 598.1,211.5 604.4,205.9 610.8,199.7 617.2,192.8 623.5,185.0 629.9,176.3 636.2,166.5 642.6,155.2 648.9,142.3 655.3,127.1 661.6,109.2 668.0,87.7" fill="none" stroke="#f1ece2" stroke-width="2.5"/><polyline points="96.0,284.6 102.4,284.5 108.7,284.5 115.1,284.4 121.4,284.3 127.8,284.2 134.1,284.1 140.5,284.0 146.8,283.9 153.2,283.8 159.6,283.8 165.9,283.7 172.3,283.6 178.6,283.4 185.0,283.3 191.3,283.2 197.7,283.1 204.0,283.0 210.4,282.9 216.8,282.8 223.1,282.7 229.5,282.5 235.8,282.4 242.2,282.3 248.5,282.1 254.9,282.0 261.2,281.9 267.6,281.7 274.0,281.6 280.3,281.4 286.7,281.2 293.0,281.1 299.4,280.9 305.7,280.7 312.1,280.6 318.4,280.4 324.8,280.2 331.2,280.0 337.5,279.8 343.9,279.6 350.2,279.4 356.6,279.2 362.9,278.9 369.3,278.7 375.6,278.4 382.0,278.2 388.4,277.9 394.7,277.6 401.1,277.4 407.4,277.1 413.8,276.8 420.1,276.4 426.5,276.1 432.8,275.7 439.2,275.4 445.6,275.0 451.9,274.6 458.3,274.2 464.6,273.8 471.0,273.3 477.3,272.8 483.7,272.3 490.0,271.8 496.4,271.2 502.8,270.6 509.1,270.0 515.5,269.3 521.8,268.6 528.2,267.9 534.5,267.1 540.9,266.2 547.2,265.3 553.6,264.4 560.0,263.3 566.3,262.2 572.7,261.0 579.0,259.7 585.4,258.3 591.7,256.7 598.1,255.0 604.4,253.1 610.8,251.1 617.2,248.8 623.5,246.2 629.9,243.3 636.2,240.0 642.6,236.2 648.9,231.9 655.3,226.9 661.6,220.9 668.0,213.8" fill="none" stroke="#a8c2d4" stroke-width="2" stroke-dasharray="6 4"/><line x1="413.77777777777777" y1="324" x2="413.77777777777777" y2="72" stroke="#e63946" stroke-width="2" stroke-dasharray="5 4"/><circle cx="413.77777777777777" cy="276.75" r="7" fill="none" stroke="#e63946" stroke-width="2.5"/><text x="397.77777777777777" y="258.75" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="end" fill="#f1ece2">w* = 0.5 · 两条线相交于 6 点</text><text x="20" y="392" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">交点左侧 ALLD 更高（背叛者入侵），右侧 TFT 更高（合作稳定）；交点位置只由 T、R、P 决定。</text></svg>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 4</span>：两条曲线在 w = 0.5 处相交于 6 点：左侧 ALLD 平均收益更高，背叛者入侵；右侧 TFT 更高，合作稳定。交点位置只由 T、R、P 决定。</figcaption>
+      </figure>
+
+      <figure class="plate full" id="fig-5">
+        <div class="plate-head">
+          <span class="fig-num">图 5</span>
+          <span class="fig-tag">阈值 · 可运行</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="code"><span class="cm">// 重复囚徒困境：单个全背叛者能否入侵「一报还一报」群体</span>
+<span class="kw-s">const</span> T = <span class="num">5</span>, R = <span class="num">3</span>, P = <span class="num">1</span>, S = <span class="num">0</span>;
+<span class="kw-s">const</span> tft    = (w) =&gt; R / (<span class="num">1</span> - w);            <span class="cm">// TFT 对 TFT：一直合作</span>
+<span class="kw-s">const</span> alld   = (w) =&gt; T + (w * P) / (<span class="num">1</span> - w); <span class="cm">// ALLD 对 TFT：首回合背叛，之后互背叛</span>
+<span class="kw-s">const</span> sucker = (w) =&gt; S + (w * P) / (<span class="num">1</span> - w); <span class="cm">// TFT 对 ALLD：首回合被坑，之后互背叛</span>
+<span class="kw-s">let</span> lo = <span class="num">0</span>, hi = <span class="num">1</span>;
+<span class="kw-s">for</span> (<span class="kw-s">let</span> i = <span class="num">0</span>; i &lt; <span class="num">60</span>; i++) {
+  <span class="kw-s">const</span> m = (lo + hi) / <span class="num">2</span>;
+<span class="hl">  <span class="kw-s">if</span> (alld(m) &gt; tft(m)) lo = m; <span class="kw-s">else</span> hi = m;  <span class="cm">// 交点在更右侧</span></span>
+}
+<span class="kw-s">console</span>.log(<span class="st">"w* ="</span>, ((lo + hi) / <span class="num">2</span>).toFixed(<span class="num">4</span>),
+            <span class="st">"公式 ="</span>, ((T - R) / (T - P)).toFixed(<span class="num">4</span>));
+<span class="kw-s">for</span> (<span class="kw-s">const</span> w <span class="kw-s">of</span> [<span class="num">0.2</span>, <span class="num">0.5</span>, <span class="num">0.8</span>]) {
+  <span class="kw-s">console</span>.log(<span class="st">"w ="</span>, w, <span class="st">"TFT"</span>, tft(w).toFixed(<span class="num">2</span>),
+              <span class="st">"ALLD"</span>, alld(w).toFixed(<span class="num">2</span>), <span class="st">"TFT对ALLD"</span>, sucker(w).toFixed(<span class="num">2</span>));
+}
+<span class="cm">// → w* = 0.5000 公式 = 0.5000</span>
+<span class="cm">// → w = 0.2  TFT 3.75  ALLD 5.25  TFT对ALLD 0.25</span>
+<span class="cm">// → w = 0.5  TFT 6.00  ALLD 6.00  TFT对ALLD 1.00</span>
+<span class="cm">// → w = 0.8  TFT 15.00 ALLD 9.00  TFT对ALLD 4.00</span></div>
+        <figcaption class="plate-caption"><span class="cap-num">图 5</span>：二分法找到两条曲线的交点，与闭式 (T − R)/(T − P) 一致；三个 w 的取值与图 4 的读数一致。TFT 对 ALLD 那一列是「首回合被坑」的代价。</figcaption>
+      </figure>
+
+      <div class="strip">
+        <div class="readout">
+          <span class="ro-tag">阈值 · w*</span>
+          <div class="ro-num">0.50</div>
+          <div class="ro-lab">(T − R)/(T − P)，只由收益表决定</div>
+          <div class="ro-status" aria-hidden="true"></div>
+        </div>
+        <div class="readout is-blue">
+          <span class="ro-tag">w = 0.6 · 入侵失败</span>
+          <div class="ro-num">7.50 / 6.50</div>
+          <div class="ro-lab">TFT 平均收益 7.50 高于 ALLD 6.50，合作稳定</div>
+          <div class="ro-status" aria-hidden="true"></div>
+        </div>
+        <div class="readout is-red">
+          <span class="ro-tag">w = 0.4 · 入侵成功</span>
+          <div class="ro-num">5.00 / 5.67</div>
+          <div class="ro-lab">TFT 平均收益 5.00 低于 ALLD 5.67，背叛扩散</div>
+          <div class="ro-status" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <aside class="insight-panel">
+        <span class="insight-tag">结论 · 未来的阴影是可计算的</span>
+        <p>合作不需要道德劝告，它需要一个条件：<strong>w ≥ (T − R)/(T − P)</strong>。这个条件只由收益表里的三个数决定——把 T、R、P 改掉，阈值就跟着变；把 w 提到阈值以上，单个背叛者就无利可图。</p>
+      </aside>
+    </section>
+
+    <!-- ═══ 06 有限期 ═══ -->
+    <section class="sec" id="s-finite">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">06</span><span class="rt-word">FINITE</span></span>
+      <span class="section-tag">推导 · BACKWARD INDUCTION</span>
+      <h2><span class="sec-num">06</span>有限期：合作从最后一步瓦解</h2>
+
+      <div class="prose-lead">
+        <span class="lead-seal">推导<br>起点</span>
+        <div class="lead-body">
+          <p>第 05 节假设没有人知道终局。如果明确知道只玩 N 回合，结论会变：<strong>最后一回合就是一次性博弈</strong>——没有未来，背叛是占优策略。</p>
+        </div>
+      </div>
+
+      <figure class="plate full" id="fig-6">
+        <div class="plate-head">
+          <span class="fig-num">图 6</span>
+          <span class="fig-tag">逆向归纳 · 从回合 N 推回回合 1</span>
+        </div>
+        <div class="plate-marks" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+        <div class="blueprint">
+          <span class="scroll-hint">← 左右滑动查看完整图解 →</span>
+          <div class="svg-scroll">
+            <svg viewBox="0 0 760 326" role="img" aria-labelledby="fig6-t fig6-d"><title id="fig6-t">有限期重复博弈的逆向归纳：从回合 N 推回回合 1</title><desc id="fig6-d">五个回合格子：上排是打算的「合作」（虚线），下排是归纳之后的实际行动「背叛」（红框）。四条红色箭头从回合 N 依次指向回合 N−1、回合 3、回合 2、回合 1，表示逆向归纳的方向：最后一步没有未来，背叛占优；于是前一步合作也换不来回报。</desc><text x="20" y="26" font-family="var(--font-sans)" font-size="13" font-weight="500" text-anchor="start" fill="#f1ece2">有限期重复博弈 · 逆向归纳把「背叛」一路推回第 1 回合</text><text x="20" y="46" font-family="var(--font-mono)" font-size="11" text-anchor="start" fill="#a8c2d4">上排 = 打算的「合作」；下排 = 归纳之后的实际行动</text><text x="152.0" y="72" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">回合 1</text><text x="278.0" y="72" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">回合 2</text><text x="404.0" y="72" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">回合 3</text><text x="530.0" y="72" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">⋯</text><text x="656.0" y="72" font-family="var(--font-mono)" font-size="12" font-weight="600" text-anchor="middle" fill="#f1ece2">回合 N</text><text x="20" y="107" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">计划</text><text x="20" y="213" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">结局</text><rect x="96" y="80" width="112" height="44" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="4 3"/><text x="152.0" y="107.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#a8c2d4">合作</text><rect x="96" y="186" width="112" height="44" fill="none" stroke="#e63946" stroke-width="3"/><text x="152.0" y="213.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛</text><rect x="222" y="80" width="112" height="44" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="4 3"/><text x="278.0" y="107.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#a8c2d4">合作</text><rect x="222" y="186" width="112" height="44" fill="none" stroke="#e63946" stroke-width="3"/><text x="278.0" y="213.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛</text><rect x="348" y="80" width="112" height="44" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="4 3"/><text x="404.0" y="107.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#a8c2d4">合作</text><rect x="348" y="186" width="112" height="44" fill="none" stroke="#e63946" stroke-width="3"/><text x="404.0" y="213.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛</text><rect x="474" y="80" width="112" height="44" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="4 3"/><text x="530.0" y="107.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#a8c2d4">合作</text><rect x="474" y="186" width="112" height="44" fill="none" stroke="#e63946" stroke-width="3"/><text x="530.0" y="213.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛</text><rect x="600" y="80" width="112" height="44" fill="none" stroke="#a8c2d4" stroke-width="1.5" stroke-dasharray="4 3"/><text x="656.0" y="107.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#a8c2d4">合作</text><rect x="600" y="186" width="112" height="44" fill="none" stroke="#e63946" stroke-width="3"/><text x="656.0" y="213.4" font-family="var(--font-num)" font-size="15" font-weight="600" text-anchor="middle" fill="#f1ece2">背叛</text><path d="M656.0,136 Q593.0,136.0 530.0,136" fill="none" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(530.0,136) rotate(180.0)"/><path d="M530.0,148 Q467.0,148.0 404.0,148" fill="none" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(404.0,148) rotate(180.0)"/><path d="M404.0,160 Q341.0,160.0 278.0,160" fill="none" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(278.0,160) rotate(180.0)"/><path d="M278.0,172 Q215.0,172.0 152.0,172" fill="none" stroke="#e63946" stroke-width="2"/><polygon points="0,0 -10.2,-4.5 -10.2,4.5" fill="#e63946" transform="translate(152.0,172) rotate(180.0)"/><text x="20" y="258" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">回合 N：最后一步没有未来 → 背叛是占优。</text><text x="20" y="280" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#f1ece2">回合 N − 1：下一回合反正背叛，合作换不来回报 → 也背叛。</text><text x="20" y="302" font-family="var(--font-mono)" font-size="12" text-anchor="start" fill="#a8c2d4">⋯ 同一推理推到回合 1：整盘棋每一步都是背叛。</text></svg>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 6</span>：逆向归纳：最后一步没有未来，背叛占优；于是前一步合作也换不来回报。四个红色箭头把「背叛」从回合 N 一路推回回合 1。</figcaption>
+      </figure>
+
+      <div class="prose-annotated">
+        <div class="pa-main">
+          <p>逆向归纳从最后一步往回推。回合 N：没有未来，背叛占优。回合 N − 1：既然下一回合对方反正会背叛，我在这里合作换不来任何回报，合作反而让我在这一回合从 1 点掉到 0 点——于是也背叛。同样的推理逐步往前推，直到回合 1（<a class="fig-ref" href="#fig-6">见图 6</a>）。</p>
+          <p>这不是「合作更难」，而是<strong>合作在逻辑上不存在</strong>：在已知终局的重复博弈里，最后一回合的 w 等于 0，逆向归纳把它一路推到第一回合——整盘棋的「未来」都是 0，第 05 节的阈值条件永远不满足。</p>
+        </div>
+        <aside class="pa-note">
+          <strong>现实中的模糊终局</strong>
+          <p class="pa-text">现实里的合作之所以可能，往往正因为没有人知道确切终局：预期会继续互动，却不知道哪一次是最后一次。明确写死的期限（例如只做一期的合同）会把 w 压到 0。</p>
+        </aside>
+      </div>
+
+      <div class="note-strip">
+        <span class="ns-tag">边界</span>有限期的结论依赖「双方都知道 N，且都能算到最后一回合」。若 N 随机或未知，第 05 节的阈值重新生效：w 大于 0.5 时，单个背叛者无利可图。
+      </div>
+    </section>
+
+    <!-- ═══ 07 现实与历史 ═══ -->
+    <section class="sec" id="s-world">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">07</span><span class="rt-word">WORLD</span></span>
+      <span class="section-tag">系统影响 · STRUCTURE &amp; HISTORY</span>
+      <h2><span class="sec-num">07</span>同一张表出现在哪里，<br>结构又如何被改写</h2>
+
+      <div class="prose-lead">
+        <span class="lead-seal">系统<br>影响</span>
+        <div class="lead-body">
+          <p>囚徒困境不是关于两个嫌疑人的故事，而是一类<strong>收益表形状</strong>的名字：价格战、军备竞赛、公共资源的过度使用、团队里的搭便车，都长着同一张表——<strong>单方面改进会吃亏，双方改进才更好</strong>。历史给出的证据是：改写结局的从来不是说服，而是结构。</p>
+        </div>
+      </div>
+
+      <div class="hist-split">
+        <div class="hist-main">
+          <p>这条线索从 1950 年的一次实验开始。RAND 的 Flood 与 Dresher 让被试重复玩这张表，结果并不是每回合都背叛——重复本身就开始改写结论。1979 年前后 Axelrod 把它搬进计算机：让博弈论学者提交策略程序，两两对战，看谁的平均收益最高。</p>
+          <div class="timetable-field">
+            <div class="timetable">
+              <div class="tt-row"><span class="tt-time">1950</span><div class="tt-evt">Flood 与 Dresher 在 RAND 用重复博弈做实验：被试并没有每回合都背叛。</div></div>
+              <div class="tt-row"><span class="tt-time">1950</span><div class="tt-evt">Tucker 给这张表命名「囚徒困境」，并写下通行的 2×2 形式。</div></div>
+              <div class="tt-row"><span class="tt-time">1968</span><div class="tt-evt">Hardin 发表《公地的悲剧》，把同一结构推广到公共资源。</div></div>
+              <div class="tt-row is-key"><span class="tt-time">1979–80</span><div class="tt-evt">Axelrod 举办计算机锦标赛：一报还一报（Rapoport 提交）两次夺冠。</div></div>
+              <div class="tt-row"><span class="tt-time">1984</span><div class="tt-evt">《合作的进化》出版，把「善良、可激怒、宽容」写成可检验的策略特征。</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hist-side">
+          <div class="archive-card">
+            <span class="ac-stamp">历史引文 · 1984</span>
+            <p class="ac-quote">「不要首先背叛；被背叛就立刻还击；然后回到合作。」</p>
+            <span class="ac-src">Axelrod《合作的进化》（1984）提出的策略建议，意译</span>
+          </div>
+          <aside class="pa-note">
+            <strong>史实注记</strong>
+            <p class="pa-text">第一次锦标赛收到 14 份策略（另加随机策略），每场 200 回合；第二次收到 62 份。两次的冠军都是一报还一报——程序只有两条规则，却击败了所有更复杂的策略。</p>
+          </aside>
+        </div>
+      </div>
+
+      <figure class="plate light" id="fig-7">
+        <div class="plate-head">
+          <span class="fig-num">图 7</span>
+          <span class="fig-tag">结构改写 · 手段与证据</span>
+        </div>
+        <div class="g8-collage">
+          <div class="g8-base">
+            <p class="g8-base-kicker">把历史读成一张可执行的清单</p>
+            <div class="g8-chain">
+              <div class="g8-step"><strong>拉长未来</strong>1950 的重复博弈实验与后来的锦标赛：互动一旦重复，w 越过 0.5，背叛者无利可图。</div>
+              <div class="g8-step"><strong>改变收益</strong>1968 的公地悲剧指向这一点：契约、押金与管制把「单方面背叛」的收益压下去，合作才成为占优动作。</div>
+              <div class="g8-step"><strong>可验证的承诺</strong>1984 的策略建议只有三条规则，简单到对方能预先读懂——把「猜」变成「知道」。</div>
+              <div class="g8-step"><strong>三者都不改人</strong>改的都是表里的数字。教育改变的是参与者对表的理解，所以单靠它不成立。</div>
+            </div>
+          </div>
+          <div class="g8-float">
+            <p>结构决定结局：<span class="kw">让背叛的收益真的下降，比说服对方更善良更有效</span>。</p>
+          </div>
+        </div>
+        <figcaption class="plate-caption"><span class="cap-num">图 7</span>：每种手段都能在上面那条历史线索里找到证据；它们并排出现，是因为三者改的都是表里的数字。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ═══ 08 例题演练 ═══ -->
+    <section class="sec density-dense" id="s-practice">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">08</span><span class="rt-word">PRACTICE</span></span>
+      <span class="section-tag">例题演练 · WORKED EXAMPLES</span>
+      <h2><span class="sec-num">08</span>三个典型问题</h2>
+
+      <div class="inset-panel">
+        <span class="inset-label">Q1 · 一次性博弈 T 5 / R 3 / P 1 / S 0：求占优策略与纳什均衡</span>
+        <div class="table-scroll flush">
+          <table class="data-table">
+            <thead>
+              <tr><th>步骤</th><th>操作</th><th>结果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>对方合作时比较我的两行：3 与 5</td><td>背叛更高</td></tr>
+              <tr><td>2</td><td>对方背叛时比较我的两行：0 与 1</td><td>背叛更高</td></tr>
+              <tr><td>3</td><td>两列都判背叛更高</td><td class="key-cell">背叛是占优策略</td></tr>
+              <tr><td>4</td><td>收益表对称，对方同样选背叛</td><td class="key-cell">落在（1, 1）</td></tr>
+              <tr><td>5</td><td>在（1, 1）处单方面改回合作：1 → 0</td><td class="key-cell">更差 → 纳什均衡</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>结论：（背叛, 背叛）是唯一的纳什均衡，而（合作, 合作）=（3, 3）帕累托更优却不是均衡——这就是困境的定义。</p>
+      </div>
+
+      <p class="text-rail">第二题把「一次性」换成「重复」，其余不变：仍然问单个全背叛者能否入侵一报还一报群体。</p>
+
+      <div class="inset-panel">
+        <span class="inset-label">Q2 · 重复博弈：w = 0.6 与 w = 0.4，ALLD 能否入侵 TFT 群体？</span>
+        <div class="table-scroll flush">
+          <table class="data-table">
+            <thead>
+              <tr><th>步骤</th><th>操作</th><th>结果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>TFT 对 TFT 的平均收益 3 / (1 − w)</td><td>w = 0.6 → 7.50；w = 0.4 → 5.00</td></tr>
+              <tr><td>2</td><td>ALLD 对 TFT 的平均收益 5 + w / (1 − w)</td><td>w = 0.6 → 6.50；w = 0.4 → 5.67</td></tr>
+              <tr><td>3</td><td>逐个比较两列</td><td class="key-cell">0.6 入侵失败；0.4 入侵成功</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>阈值核对：(T − R)/(T − P) = 2 / 4 = 0.5，0.6 在阈值右侧、0.4 在左侧，与两列比较一致。</p>
+      </div>
+
+      <p class="text-rail"><strong>Q3 · 有限期：只玩 3 回合，双方都知道是 3 回合，结局如何？</strong></p>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>步骤</th><th>操作</th><th>结果</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>回合 3：最后一步，没有未来，背叛占优</td><td>背叛</td></tr>
+            <tr><td>2</td><td>回合 2：下一回合反正背叛，合作换不来回报</td><td>背叛</td></tr>
+            <tr><td>3</td><td>回合 1：同一推理</td><td>背叛</td></tr>
+            <tr><td>4</td><td>结论</td><td class="key-cell">三回合全部背叛</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-rail">若改为「不知道哪一回合结束、每回合继续概率 w 不小于 0.5」，则回到第 05 节的结论：单个背叛者无利可图。</p>
+
+      <div class="warning-box">
+        <span class="warning-tag">易错 · 四个判断陷阱</span>
+        <p><strong>占优 ≠ 纳什</strong>：占优要求「无论对方选什么都更好」，纳什只要求「给定对方的选择，我无法单方面改进」——占优是更强的条件。<strong>阈值公式不是通用定理</strong>：w ≥ (T − R)/(T − P) 只针对「单个全背叛者入侵一报还一报群体」这一对策略。<strong>有限期 ≠ 无限期</strong>：已知终局时，合作从最后一回合开始瓦解。<strong>别乱贴标签</strong>：只有满足 T &gt; R &gt; P &gt; S 且 2R &gt; T + S 的收益表才是囚徒困境；否则「背叛」未必占优，结论也就不同。</p>
+      </div>
+    </section>
+
+    <!-- ═══ 09 回顾 ═══ -->
+    <section class="sec" id="s-review">
+      <span class="ruler-tick" aria-hidden="true"><span class="rt-num">09</span><span class="rt-word">REV.</span></span>
+      <span class="section-tag">回顾 · 考点清单</span>
+      <h2><span class="sec-num">09</span>考点清单（索引）</h2>
+
+      <ul class="checklist">
+        <li><span class="ck">01</span><span class="checklist-body">收益表读法：行是我的选择，列是对方的选择；格内左我右对方（<a href="#fig-1">图 1</a>）。</span></li>
+        <li><span class="ck">02</span><span class="checklist-body">本质模型：占优动作 + 帕累托劣的结局 = 困境；适用边界写在模型旁边（<a href="#s-essence">第 02 节</a>）。</span></li>
+        <li><span class="ck">03</span><span class="checklist-body">占优策略：背叛在两列都更高（+2 与 +1）（<a href="#fig-2">图 2</a>）。</span></li>
+        <li><span class="ck">04</span><span class="checklist-body">纳什均衡：（背叛, 背叛）=（1, 1），谁单方面改都更差（<a href="#s-matrix">第 03 节</a>）。</span></li>
+        <li><span class="ck">05</span><span class="checklist-body">帕累托更优：（合作, 合作）=（3, 3）更好但不是均衡（<a href="#fig-1">图 1</a>）。</span></li>
+        <li><span class="ck">06</span><span class="checklist-body">四个常见误读：更好 ≠ 占优；表写的是刑期，不是人心（<a href="#s-misread">第 04 节</a>）。</span></li>
+        <li><span class="ck">07</span><span class="checklist-body">重复博弈阈值：w ≥ (T − R)/(T − P) = 0.5（<a href="#fig-3">图 3</a>、<a href="#fig-4">图 4</a>）。</span></li>
+        <li><span class="ck">08</span><span class="checklist-body">两条平均收益：TFT 3/(1 − w)，ALLD 5 + w/(1 − w)（<a href="#fig-5">图 5</a>）。</span></li>
+        <li><span class="ck">09</span><span class="checklist-body">有限期：逆向归纳，合作从最后一回合瓦解（<a href="#fig-6">图 6</a>）。</span></li>
+        <li><span class="ck">10</span><span class="checklist-body">结构改写：拉长未来、改变收益、可验证的承诺（<a href="#fig-7">图 7</a>）。</span></li>
+      </ul>
+    </section>
+
+    <footer class="colophon">
+      <span>版式 图版制 · 双轨</span>
+      <span>字体 IBM PLEX SANS · NOTO SANS SC · URBANIST · GOOGLE SANS CODE</span>
+      <span>色版 INK · RED · BLUE · OCHRE · OLIVE · AMBER</span>
+      <span>图版数 7</span>
+      <span>收益表 T 5 · R 3 · P 1 · S 0</span>
+    </footer>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar nav a'));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    secs.forEach(function (s) { if (s) io.observe(s); });
+  }
+  var bar = document.querySelector('.sidebar-progress');
+  var pct = document.getElementById('sb-pct');
+  if (bar) {
+    var update = function () {
+      var d = document.documentElement;
+      var max = d.scrollHeight - d.clientHeight;
+      var p = max > 0 ? Math.min(100, Math.max(0, (d.scrollTop / max) * 100)) : 0;
+      bar.style.width = p.toFixed(1) + '%';
+      if (pct) pct.textContent = Math.round(p) + '%';
+    };
+    addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
+  var mobileToc = document.querySelector('.toc-mobile');
+  if (mobileToc) {
+    mobileToc.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { mobileToc.removeAttribute('open'); });
+    });
+  }
+})();
+</script>
+  </main>
+</div>
+
+
+</body>
+</html>
